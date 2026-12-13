@@ -46,5 +46,11 @@ con la sal de `coaches_salt.txt`) y la página los descifra en el navegador. Nun
 en `public/` ni en mensajes de commit. Para cambiarla: reemplaza `coaches.txt` (y la sal, para invalidar
 los dispositivos recordados), build, push.
 
+## Tablero de temporada de coaches (menú "Coaches")
+`tools/season.py` arma el tablero de temporada del equipo propio (`OWN = 'AZT'` en build.py) con las
+pestañas Equipo, Rotaciones, Pérdidas, Defensa, Cansancio, Fichas y Partidos (copia de la estructura de
+la versión de coaches del sitio de scouting anterior). Va dentro del bloque cifrado. Las "lecturas" son
+frases automáticas a partir de los números. Con pocos partidos los mínimos de minutos bajan a la mitad.
+
 ## Correcciones de diseño
 Se editan en `tools/template.html` (la página) o `tools/build.py` (los datos). Después: build, revisar, commit, push.

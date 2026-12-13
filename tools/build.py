@@ -7,6 +7,7 @@ import json, sys, os, re, csv, shutil
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import playerstats
 import coachstats
+import season
 import base64, hashlib
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
@@ -79,6 +80,7 @@ def apply_roster(code, p, gid):
 
 
 COACH = {}
+RAWS = []   # (gid, data.json, calendario, nombres) para el tablero de temporada
 CAL = {r['id']: r for r in read_csv('calendario.csv') if r.get('rama', rama) == rama}
 TEAMS = {r['nombre_fiba'].strip().upper(): r for r in read_csv('equipos.csv')}
 
@@ -146,6 +148,10 @@ def game(path, gid):
             p['pq'] = [[l[k] for k in playerstats.FIELDS] for l in per_stats[str(ti + 1)][p['pno']]]
     links = [[int(a[0]), a[1], a[2], a[3], a[4]] for a in assists]
     COACH[gid] = coachstats.compute(d, nper)   # solo para el apartado cifrado de coaches
+    for ti, t in enumerate(teams):
+        d['tm'][str(ti + 1)]['_code'] = t['code']
+        d['tm'][str(ti + 1)]['_name'] = t['name']
+    RAWS.append((gid, d, CAL.get(gid, {}), {str(ti + 1): {p['pno']: (p['n'], p['num']) for p in t['pl']} for ti, t in enumerate(teams)}))
     pbp = []
     for e in sorted(d['pbp'], key=lambda e: e['actionNumber']):
         per = e['period'] + (4 if e['periodType'] == 'OVERTIME' else 0)
@@ -168,6 +174,7 @@ for f in sorted(os.listdir(src)):
     if f.endswith('.json'):
         games.append(game(os.path.join(src, f), f[:-5]))
 games.sort(key=lambda g: (g['fecha'] or '9999', g['hora'] or '', g['id']))
+RAW_BY_ID = {r[0]: r[1] for r in RAWS}
 os.makedirs(os.path.dirname(out), exist_ok=True)
 
 # logos: data/logos/<CODIGO>.png|jpg|webp -> public/logos/
@@ -233,7 +240,12 @@ if os.path.exists(pw_file):
     salt = bytes.fromhex(open(salt_file).read().strip()) if os.path.exists(salt_file) else os.urandom(16)
     iv, iters = os.urandom(12), 310000
     key = hashlib.pbkdf2_hmac('sha256', pw.encode(), salt, iters, 32)
-    plain = json.dumps(COACH, ensure_ascii=False, separators=(',', ':')).encode()
+    OWN = 'AZT'   # equipo propio para el tablero de temporada
+    own = sorted([r for r in RAWS if OWN in (r[1]['tm']['1'].get('_code'), r[1]['tm']['2'].get('_code'))], key=lambda r: (r[2].get('fecha') or '9999', r[0]))
+    names = {r[0]: r[3] for r in own}
+    seas = season.build([(g, d, c) for g, d, c, _ in own], OWN, lambda u, pno, d: next(v[u][pno] for k, v in names.items() if RAW_BY_ID[k] is d)) if own else None
+    payload = {'games': COACH, 'season': seas, 'own': OWN}
+    plain = json.dumps(payload, ensure_ascii=False, separators=(',', ':')).encode()
     ct = AESGCM(key).encrypt(iv, plain, None)
     b64 = lambda x: base64.b64encode(x).decode()
     html = html.replace('/*__COACH__*/null', json.dumps({'s': b64(salt), 'i': b64(iv), 'c': b64(ct), 'n': iters}))

@@ -131,6 +131,7 @@ tr.me td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
 .tabs{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none;background:var(--card);padding:5px;border-radius:999px;width:max-content;max-width:100%}
 .tabs a{padding:9px 16px;font-weight:700;color:var(--ink2);border-radius:999px;white-space:nowrap;font-size:14px}
 .tabs a.on{background:var(--ink);color:#000}
+.tabs a{flex:none}
 
 .cmp{display:grid;gap:14px}
 .cmp .r .lab{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:6px}
@@ -242,6 +243,64 @@ footer b{color:var(--ink2)}
 a.plname:hover,a.ld:hover .who div{color:var(--accent)}
 @media (max-width:720px){.sgrid{grid-template-columns:repeat(6,minmax(0,1fr))}.sgrid .st b{font-size:18px}.pname{font-size:24px}.pbig b{font-size:28px}.pnum.lg{width:60px;height:60px;font-size:22px}}
 
+/* tablero de coaches */
+.lead2{color:#c9c9cf;font-size:15px;line-height:1.55;margin:0 0 14px;max-width:980px}
+.lead2 b{color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.tiles div{background:var(--card);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.tiles span{font-size:11.5px;color:var(--ink2);font-weight:700}
+.tiles b{font-size:26px;font-weight:900;letter-spacing:-.02em}
+.tiles small{font-size:11.5px;color:var(--ink3);font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+@media (max-width:900px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ct td{white-space:nowrap}
+.nb{display:inline-block;width:46px;height:6px;background:var(--card2);border-radius:3px;vertical-align:middle;margin-left:6px;overflow:hidden}
+.nb i{display:block;height:100%;border-radius:3px}
+.bl{margin:0;padding-left:18px;display:grid;gap:7px;color:#d4d4d8;font-size:14px}
+.qchart{display:flex;gap:14px;height:210px;align-items:stretch}
+.qg{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.qbars2{flex:1;width:100%;display:flex;gap:4px;align-items:flex-end}
+.qbars2 div{flex:1;position:relative;border-radius:6px 6px 2px 2px;min-height:2px}
+.qbars2 span{position:absolute;top:-17px;left:0;right:0;text-align:center;font-size:11px;font-weight:800}
+.qg small{color:var(--ink2);font-weight:700;font-size:11.5px}
+.qg b{font-size:13px}
+select{font:inherit;font-size:14px}
+.rmap{display:grid;grid-template-columns:110px repeat(var(--cols),minmax(0,1fr));gap:2px;margin-top:12px;align-items:center}
+.rmap .rl{font-size:11.5px;font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rmap i{height:16px;border-radius:2px}
+.rmap em{height:34px;position:relative}
+.rmap em::after{content:"";position:absolute;left:0;right:0;bottom:50%;height:calc(var(--h)/2);background:var(--c);border-radius:1px}
+.hbars{display:grid;gap:10px}
+.hbars div{display:grid;grid-template-columns:200px 1fr 90px;gap:10px;align-items:center;font-size:13px}
+.hbars span{color:var(--ink2)}
+.hb{height:10px;background:var(--card2);border-radius:5px;overflow:hidden}
+.hb i{display:block;height:100%}
+.div{display:grid;gap:5px}
+.div div{display:grid;grid-template-columns:120px 1fr 50px;gap:8px;align-items:center;font-size:12.5px}
+.dv{position:relative;height:12px}
+.dv i{position:absolute;top:0;bottom:0;border-radius:2px}
+.tbins{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;height:170px;align-items:end;margin-bottom:6px}
+.tbins div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:2px}
+.tbins i{width:100%;background:#2f7cf6;border-radius:3px 3px 1px 1px;min-height:2px}
+.tbins b{font-size:10.5px}
+.tbins small{font-size:8.5px;color:var(--ink3);writing-mode:vertical-rl;transform:rotate(180deg);height:44px}
+.dbars{display:flex;gap:14px;height:190px}
+.dbars>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.dcol{flex:1;width:100%;position:relative;border-bottom:0}
+.dcol::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#3a3a42}
+.dcol i{position:absolute;left:12%;right:12%;border-radius:3px}
+.dcol b{position:absolute;left:0;right:0;top:4px;text-align:center;font-size:12px}
+.dbars small{font-size:11px;color:var(--ink2);font-weight:700}
+.heat td{text-align:center}
+.pgbars{display:flex;gap:6px;height:180px;align-items:flex-end;margin-bottom:8px}
+.pgbars div{flex:1;max-width:64px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:2px;min-width:22px}
+.pgbars i{width:100%;border-radius:4px 4px 1px 1px;min-height:2px}
+.pgbars b{font-size:11px}
+.pgbars small{font-size:9px;color:var(--ink3);writing-mode:vertical-rl;transform:rotate(180deg);height:56px;overflow:hidden}
+.fw{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fw>div>b{display:block;margin-bottom:6px}
+@media (max-width:720px){.fw{grid-template-columns:1fr}.hbars div{grid-template-columns:120px 1fr 70px}.rmap{grid-template-columns:70px repeat(var(--cols),minmax(0,1fr))}}
 /* coaches */
 .lockbox{max-width:380px;margin:10px auto;background:var(--card);border-radius:var(--r);padding:28px 24px;text-align:center}
 .lockbox .lk{font-size:34px}
@@ -898,7 +957,7 @@ function bindTips(wrap, shots){
   wrap.querySelectorAll('[data-i]').forEach(n => { n.onmouseenter = () => show(n); n.onclick = e => { e.stopPropagation(); show(n); }; n.onmouseleave = () => tip.style.display='none'; });
   wrap.onclick = () => tip.style.display='none';
 }
-const SHOTNAME = s => {
+const SHOTNAME = s => { if (s.label) return s.label;
   const kind = SHOT[s.sub] || 'tiro';
   return s.three ? `${kind[0].toUpperCase()+kind.slice(1)} de 3` : kind[0].toUpperCase()+kind.slice(1);
 };
@@ -1132,20 +1191,236 @@ function lockBox(el){
     catch(e){ el.querySelector('#lke').textContent = 'Contraseña incorrecta.'; btn.textContent = 'Entrar'; btn.disabled = false; } };
   setTimeout(()=>{ const i = el.querySelector('#lkp'); if (i) i.focus(); }, 50);
 }
-function viewCoaches(){
-  if (!COACH){ app.innerHTML = `<h1>Coaches</h1><div id="lkwrap" style="margin-top:16px"></div>`; lockBox(document.getElementById('lkwrap')); return; }
-  const mine = g => g.teams.some(t=>t.code==='AZT');
-  const gs = GAMES.slice().reverse().sort((a,b)=> mine(b)-mine(a));
-  app.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:end;gap:10px"><div><h1>Coaches</h1><div class="sub">Análisis por partido: eficiencia, quintetos, rotación, con/sin jugador, momentos clave y tiempos muertos.</div></div>
-    <button class="more" id="lout">Cerrar sesión</button></div>
-    <div class="feed" style="margin-top:16px;max-width:760px">${gs.map(g=>gameCard(g).replace(`href="#partido-${g.id}"`, `href="#partido-${g.id}-coaches"`)).join('')}</div>`;
-  document.getElementById('lout').onclick = coachLock;
+
+/* ---------- tablero de temporada para coaches ---------- */
+const cst = {tab:'equipo', shotPl:'all', defRival:'all', duoKind:'duo', allLus:false, rotGame:0, ficha:null, curve:'seq'};
+const n1 = v => v===null||v===undefined ? '–' : (Math.round(v*10)/10).toFixed(1);
+const sg1 = v => v===null||v===undefined ? '–' : (v>0?'+':'')+n1(v);
+const cl = v => v===null||v===undefined ? '' : v>0?'up':v<0?'dn':'';
+const pctS = v => v===null||v===undefined ? '–' : n1(v)+'%';
+function tbl(cols, rows, opt={}){
+  return `<div class="scroll"><table class="ct ${opt.cls||''}"><thead><tr>${cols.map(c=>`<th style="${c.l?'text-align:left':''}">${c.h}</th>`).join('')}</tr></thead><tbody>
+    ${rows.length ? rows.map(r=>`<tr>${cols.map(c=>`<td class="${c.num===false?'':'num'} ${c.cls?c.cls(r):''}" style="${c.l?'text-align:left':''}">${c.f(r)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length}" class="empty" style="text-align:center">Sin datos todavía.</td></tr>`}
+  </tbody></table></div>`;
+}
+const netBar = (v, max) => v===null||v===undefined ? '' : `<span class="nb"><i style="width:${Math.min(100,Math.abs(v)/max*100)}%;background:${v>=0?'var(--good)':'var(--bad)'}"></i></span>`;
+const card = (title, sub, body, extra='') => `<div class="card ${extra}"><div class="hd"><h2>${title}</h2>${sub?`<span class="sub">${sub}</span>`:''}</div>${body}</div>`;
+const bd = h => `<div class="bd">${h}</div>`;
+const bullets = (arr) => arr && arr.length ? `<ul class="bl">${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>` : '<div class="sub">Sin datos suficientes todavía.</div>';
+const OWNC = () => COACH.own || 'AZT';
+
+function seasonShots(list, mapFn){
+  return list.map(s=>{ let x=s[0], y=s[1]; if (x>50){ x=100-x; y=100-y; }
+    return {x:x*2.8, y:y*1.5, made:s[2]===1, three:s[3]==='3', ...mapFn(s), zone:s[6], dist:Math.hypot(x*0.28-1.575, y*0.15-7.5)}; });
 }
 
+function viewCoaches(){
+  if (!COACH){ app.innerHTML = `<h1>Coaches</h1><div id="lkwrap" style="margin-top:16px"></div>`; lockBox(document.getElementById('lkwrap')); return; }
+  const S = COACH.season;
+  const tabs = [['equipo','Equipo'],['rot','Rotaciones'],['perd','Pérdidas'],['def','Defensa'],['cans','Cansancio'],['fichas','Fichas'],['partidos','Partidos']];
+  const t = S ? S.team : null;
+  app.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:14px">${badge(OWNC(),'lg')}<div><h1>Scouting completo</h1><div class="sub">Aztecas UDLAP varonil · 2026-27 · ${t?`${t.games} partido${t.games===1?'':'s'} cargado${t.games===1?'':'s'}`:'sin partidos'}</div></div></div>
+      <button class="more" id="lout">🔒 Cerrar sesión</button></div>
+    <div class="tabs" style="margin-top:16px">${tabs.map(([k,l])=>`<a href="javascript:void 0" data-ctab="${k}" class="${cst.tab===k?'on':''}">${l}</a>`).join('')}</div>
+    <div id="cbody"></div>`;
+  document.getElementById('lout').onclick = coachLock;
+  app.querySelectorAll('[data-ctab]').forEach(a=> a.onclick = ()=>{ cst.tab = a.dataset.ctab; viewCoaches(); });
+  const el = document.getElementById('cbody');
+  if (!S && cst.tab!=='partidos'){ el.innerHTML = card('Sin partidos de Aztecas','', bd('<div class="sub">Agrega partidos de UDLAP para ver el tablero.</div>')); return; }
+  ({equipo:cEquipo, rot:cRot, perd:cPerd, def:cDef, cans:cCans, fichas:cFichas, partidos:cPartidos})[cst.tab](S, el);
+}
+
+function cPartidos(S, el){
+  const mine = g => g.teams.some(t=>t.code===OWNC());
+  const gs = GAMES.slice().reverse().sort((a,b)=> mine(b)-mine(a));
+  el.innerHTML = `<p class="sub">Análisis de cada partido: rotación, quintetos, con/sin jugador, eficiencia, momentos clave y tiempos muertos.</p>
+    <div class="feed" style="max-width:760px">${gs.map(g=>gameCard(g).replace(`href="#partido-${g.id}"`, `href="#partido-${g.id}-coaches"`)).join('')}</div>`;
+}
+
+function cEquipo(S, el){
+  const t = S.team, A = S.auto;
+  const maxNet = Math.max(5, ...S.games.map(g=>Math.abs(g.net||0)));
+  const tiles = [
+    ['Récord', `${t.w}-${t.games-t.w}`, `${t.wl_home[0]}-${t.wl_home[1]} en casa · ${t.wl_away[0]}-${t.wl_away[1]} de visita`],
+    ['Puntos por partido', n1(t.ppg), `recibe ${n1(t.oppg)}`], ['Net rating', sg1(t.net), 'diferencia por 100 posesiones', cl(t.net)],
+    ['Ritmo', n1(t.pace), 'posesiones por partido'], ['Tiro efectivo (eFG%)', pctS(t.efg), `rivales ${pctS(t.oefg_r)}`],
+    ['Pérdidas por partido', n1(t.tovpg), `${pctS(t.tovp)} de sus posesiones`]];
+  const games = tbl([
+    {h:'Fecha', l:1, num:false, f:r=>esc(r.fecha||'–')}, {h:'Rival', l:1, num:false, f:r=>esc(r.rival)}, {h:'Sede', l:1, num:false, f:r=>r.sede},
+    {h:'Res.', f:r=>`<b class="${r.res==='G'?'up':'dn'}">${r.res}</b>`}, {h:'PF', f:r=>r.pf}, {h:'PC', f:r=>r.pc}, {h:'Poses.', f:r=>n1(r.poss)},
+    {h:'Rtg of.', f:r=>n1(r.ortg)}, {h:'Rtg def.', f:r=>n1(r.drtg)}, {h:'Net', f:r=>`<span class="${cl(r.net)}">${sg1(r.net)}</span> ${netBar(r.net,maxNet)}`},
+    {h:'eFG%', f:r=>pctS(r.efg)}, {h:'% pérd.', f:r=>pctS(r.tovp)}, {h:'% reb. of.', f:r=>pctS(r.orbp)}, {h:'Triples', f:r=>r.tp}, {h:'TL', f:r=>r.tl}], S.games);
+  const factors = tbl([{h:'Indicador', l:1, num:false, f:r=>esc(r.k)}, {h:'UDLAP', f:r=>r.u}, {h:'Rivales', f:r=>r.o},
+    {h:'Ventaja', num:false, f:r=>r.adv==='nosotros'?'<b class="up">UDLAP</b>':r.adv==='rivales'?'<b class="dn">Rivales</b>':'—'}], S.factors);
+  const Q = S.quarters, qmax = Math.max(1, ...Q.u, ...Q.o);
+  const qchart = `<div class="qchart">${[0,1,2,3].map(i=>`<div class="qg"><div class="qbars2"><div style="height:${Q.u[i]/qmax*100}%;background:${col(OWNC())}"><span>${n1(Q.u[i])}</span></div><div style="height:${Q.o[i]/qmax*100}%;background:#ff7a1a"><span>${n1(Q.o[i])}</span></div></div><small>${i+1}.º cuarto</small><b class="num ${cl(Q.d[i])}">${Q.d[i]>0?'+':''}${Q.d[i]}</b></div>`).join('')}</div>
+    <div class="legend"><span><i style="background:${col(OWNC())}"></i>UDLAP</span><span><i style="background:#ff7a1a"></i>Rivales</span></div>`;
+  const plOpts = S.players.filter(p=>S.shots_u.some(s=>s[4]===p.k));
+  const shots = seasonShots(S.shots_u.filter(s=>cst.shotPl==='all'||s[4]===cst.shotPl), s=>({c:col(OWNC()), team:'UDLAP', per:'', who:S.rot.names[s[4]]||'', label:s[5]}));
+  const zones = tbl([{h:'Zona', l:1, num:false, f:r=>r.z}, {h:'Anot.', f:r=>r.m}, {h:'Int.', f:r=>r.a}, {h:'% acierto', f:r=>`${pctS(r.p)} ${netBar(r.p||0,100)}`},
+    {h:'% de tiros', f:r=>pctS(r.share)}, {h:'Pts/tiro', f:r=>r.pps===null?'–':r.pps.toFixed(2)}], S.zones);
+  const types = tbl([{h:'Tipo', l:1, num:false, f:r=>r.t}, {h:'Anot.', f:r=>r.m}, {h:'Int.', f:r=>r.a}, {h:'%', f:r=>pctS(r.p)}], S.types);
+  const pl = tbl([{h:'#', f:r=>esc(r.num)}, {h:'Jugador', l:1, num:false, f:r=>`<a class="plname" href="javascript:void 0" data-fk="${esc(r.k)}">${esc(r.n)}</a>`},
+    {h:'PJ', f:r=>r.pj}, {h:'Tit.', f:r=>r.tit}, {h:'Min', f:r=>n1(r.min)}, {h:'Pts', f:r=>`<b>${n1(r.pts)}</b>`}, {h:'Reb', f:r=>n1(r.reb)}, {h:'Ast', f:r=>n1(r.ast)},
+    {h:'Rob', f:r=>n1(r.stl)}, {h:'Pérd', f:r=>n1(r.tov)}, {h:'TC%', f:r=>pctS(r.fgp)}, {h:'Triples', f:r=>r.tp}, {h:'3P%', f:r=>pctS(r.tpp)}, {h:'TL%', f:r=>pctS(r.ftp)},
+    {h:'TS%', f:r=>pctS(r.ts)}, {h:'Uso%', f:r=>pctS(r.usg)}, {h:'+/-', cls:r=>cl(r.pm), f:r=>(r.pm>0?'+':'')+r.pm}, {h:'+/- 40', cls:r=>cl(r.pm40), f:r=>sg1(r.pm40)}, {h:'Val.', f:r=>n1(r.val)}], S.players);
+  el.innerHTML = `<div class="lead2">Récord de <b>${t.w}-${t.games-t.w}</b>. Anota <b>${n1(t.ppg)}</b> puntos y recibe <b>${n1(t.oppg)}</b>, con un net de <b class="${cl(t.net)}">${sg1(t.net)}</b> por 100 posesiones. Su banca aporta <b>${n1(t.bench)}</b> puntos contra <b>${n1(t.obench)}</b> del rival.</div>
+    <div class="tiles">${tiles.map(([a,b,c,k])=>`<div><span>${a}</span><b class="num ${k||''}">${b}</b><small>${c}</small></div>`).join('')}</div>
+    <div class="stack">
+      ${card('Partido a partido','Ratings = puntos por cada 100 posesiones', games)}
+      <div class="grid2">${card('Cuatro factores y estilo','Temporada de UDLAP contra lo que hicieron sus rivales', factors)}${card('Puntos por cuarto','Promedio por partido; abajo, diferencia acumulada', bd(qchart))}</div>
+      <div class="grid2">${card('Mapa de tiros','Todos los tiros llevados a una media cancha', bd(`<select id="shpl"><option value="all">Todo el equipo</option>${plOpts.map(p=>`<option value="${esc(p.k)}" ${cst.shotPl===p.k?'selected':''}>${esc(p.n)}</option>`).join('')}</select>
+          <div class="courtwrap" style="max-width:520px;margin:12px auto 0">${court(shots,true,true)}<div class="tip"></div></div>`))}
+        <div class="stack">${card('Eficiencia por zona','Equipo completo', zones)}${card('Tipo de tiro de 2','Equipo', types)}</div></div>
+      ${card('Jugadores','Promedios por partido · TS% = tiro verdadero · Uso% = posesiones que termina en cancha · toca un nombre para su ficha', pl)}
+      <div class="grid3">${card('Fortalezas','', bd(bullets(A.fort)))}${card('Debilidades','', bd(bullets(A.deb)))}${card('Jugadores a vigilar','', bd(bullets(A.watch)))}</div>
+    </div>`;
+  const sel = el.querySelector('#shpl'); sel.onchange = e=>{ cst.shotPl = e.target.value; cEquipo(S, el); };
+  bindTips(el.querySelector('.courtwrap'), shots);
+  el.querySelectorAll('[data-fk]').forEach(a=> a.onclick = ()=>{ cst.ficha = a.dataset.fk; cst.tab = 'fichas'; viewCoaches(); window.scrollTo(0,0); });
+}
+
+function cRot(S, el){
+  const R = S.rot, N = k => esc(R.names[k]||k);
+  const maxN = Math.max(10, ...R.onoff.map(r=>Math.abs(r.diff||0)));
+  const onoff = tbl([{h:'Jugador', l:1, num:false, f:r=>N(r.k)}, {h:'Min con', f:r=>n1(r.minon)}, {h:'Min sin', f:r=>n1(r.minoff)},
+    {h:'Net con', cls:r=>cl(r.neton), f:r=>sg1(r.neton)}, {h:'Net sin', cls:r=>cl(r.netoff), f:r=>sg1(r.netoff)},
+    {h:'Diferencia', f:r=>`<b class="${cl(r.diff)}">${sg1(r.diff)}</b> ${netBar(r.diff,maxN)}`}, {h:'Rtg def con', f:r=>n1(r.drton)}, {h:'Rtg def sin', f:r=>n1(r.drtoff)},
+    {h:'eFG% con', f:r=>pctS(r.efgon)}, {h:'eFG% sin', f:r=>pctS(r.efgoff)}, {h:'% pérd con', f:r=>pctS(r.tovon)}, {h:'% pérd sin', f:r=>pctS(r.tovoff)},
+    {h:'% reb of con', f:r=>pctS(r.orbon)}, {h:'% reb of sin', f:r=>pctS(r.orboff)}], R.onoff);
+  const comboCols = [{h:'Combinación', l:1, num:false, f:r=>esc(r.n)}, {h:'Min', f:r=>n1(r.min)}, {h:'+/-', cls:r=>cl(r.pm), f:r=>(r.pm>0?'+':'')+r.pm},
+    {h:'Net', f:r=>`<b class="${cl(r.net)}">${sg1(r.net)}</b>`}, {h:'Rtg of', f:r=>n1(r.ortg)}, {h:'Rtg def', f:r=>n1(r.drtg)}, {h:'eFG%', f:r=>pctS(r.efg)},
+    {h:'% pérd', f:r=>pctS(r.tovp)}, {h:'% reb of', f:r=>pctS(r.orbp)}, {h:'Confianza', num:false, f:r=>r.conf}];
+  const combos = tbl(comboCols, cst.duoKind==='duo' ? R.duos : R.trios);
+  const lus = tbl(comboCols, R.lus.filter(r=> cst.allLus || r.min >= 10*Math.max(.5,Math.min(1,S.team.games/10))));
+  const G = R.maps[cst.rotGame] || R.maps[0];
+  let rotmap = '<div class="sub">Sin partidos.</div>';
+  if (G){ const cols = G.margin.length, mx = Math.max(3, ...G.margin.map(Math.abs));
+    rotmap = `<select id="rotg">${R.maps.map((m,i)=>`<option value="${i}" ${i===cst.rotGame?'selected':''}>${esc(m.fecha||'')} · ${esc(m.rival)}</option>`).join('')}</select>
+      <div class="rmap" style="--cols:${cols}">${G.rows.map(([k,arr])=>`<span class="rl">${N(k)}</span>${arr.map(v=>`<i style="background:${col(OWNC())};opacity:${(0.08+0.92*Math.min(1,v)).toFixed(2)}"></i>`).join('')}`).join('')}
+      <span class="rl">Marcador</span>${G.margin.map(v=>`<em title="${v>0?'+':''}${v}" style="--h:${Math.abs(v)/mx*100}%;--c:${v>=0?'var(--good)':'var(--bad)'}"></em>`).join('')}</div>
+      <div class="sub" style="font-size:12px;margin-top:6px">Cada columna es un minuto: más intenso, más tiempo en cancha en ese minuto. Abajo, la diferencia en el marcador al final de cada minuto.</div>`; }
+  const arr = tbl([{h:'Tramo', l:1, num:false, f:r=>r.t}, {h:'PF', f:r=>r.pf}, {h:'PC', f:r=>r.pa}, {h:'+/-', cls:r=>cl(r.pm), f:r=>(r.pm>0?'+':'')+r.pm}, {h:'Más en cancha', l:1, num:false, f:r=>esc(r.top.join(' · '))}], R.arr);
+  const st = tbl([{h:'Rival', l:1, num:false, f:r=>esc(r.rival)}, {h:'Quinteto', l:1, num:false, f:r=>esc(r.q.join(' + '))}], R.starters);
+  const ent = tbl([{h:'Jugador', l:1, num:false, f:r=>esc(r.n)}, {h:'Entradas', f:r=>r.e}, {h:'3 min antes', cls:r=>cl(r.antes), f:r=>sg1(r.antes)}, {h:'3 min después', cls:r=>cl(r.despues), f:r=>sg1(r.despues)}, {h:'Cambio', f:r=>`<b class="${cl(r.cambio)}">${sg1(r.cambio)}</b>`}], R.entries);
+  const runs = tbl([{h:'Rival', l:1, num:false, f:r=>esc(r.rival)}, {h:'Tramo', l:1, num:false, f:r=>esc(r.tramo)}, {h:'Parcial', f:r=>`<b class="dn">${r.parcial}</b>`}, {h:'Min', f:r=>n1(r.min)}, {h:'Quinteto en cancha', l:1, num:false, f:r=>esc(r.lu)}], R.runs);
+  const clg = tbl([{h:'Rival', l:1, num:false, f:r=>esc(r.rival)}, {h:'Min clutch', f:r=>n1(r.min)}, {h:'PF', f:r=>r.pf}, {h:'PC', f:r=>r.pc}, {h:'Final', f:r=>r.final}, {h:'Res.', f:r=>`<b class="${r.res==='G'?'up':'dn'}">${r.res}</b>`}], R.clutch_games);
+  const clp = tbl([{h:'Jugador', l:1, num:false, f:r=>esc(r.n)}, {h:'Pts', f:r=>`<b>${r.pts}</b>`}, {h:'TC', f:r=>r.tc}, {h:'TL', f:r=>r.tl}, {h:'Pérd', f:r=>r.tov}, {h:'Reb', f:r=>r.reb}, {h:'Rob', f:r=>r.stl}], R.clutch_players);
+  const cle = `<div class="hbars">${R.clutch_end.map(r=>`<div><span>${r.t}</span><div class="hb"><i style="width:${r.p||0}%;background:${r.t==='Pérdida'?'var(--bad)':'#2f7cf6'}"></i></div><b class="num">${r.n} (${n1(r.p)}%)</b></div>`).join('')}</div>`;
+  const imax = Math.max(1, ...R.impact.map(r=>Math.abs(r.v)));
+  const imp = `<div class="div">${R.impact.map(r=>`<div><span>${esc(r.n)}</span><div class="dv"><i style="${r.v>=0?'left:50%':'right:50%'};width:${Math.abs(r.v)/imax*50}%;background:${r.v>=0?'#2f7cf6':'#e5e5e5'}"></i></div><b class="num ${cl(r.v)}">${sg1(r.v)}</b></div>`).join('')}</div>`;
+  const proj = tbl([{h:'Quinteto', l:1, num:false, f:r=>esc(r.n)}, {h:'Net proyectado', f:r=>`<b class="${cl(r.v)}">${sg1(r.v)}</b>`}, {h:'Min juntos', f:r=>n1(r.min)}], R.proj);
+  el.innerHTML = `<div class="stack">
+    ${card('Con y sin cada jugador (on/off)','Net = diferencia por 100 posesiones; Rtg def = puntos que permite (más bajo es mejor)', onoff)}
+    ${card('Duplas y tríos', `<select id="dk"><option value="duo" ${cst.duoKind==='duo'?'selected':''}>Duplas</option><option value="trio" ${cst.duoKind==='trio'?'selected':''}>Tríos</option></select>`, combos)}
+    ${card('Quintetos', `<label class="chk"><input type="checkbox" id="alllu" ${cst.allLus?'checked':''}> Mostrar todos</label>`, lus)}
+    ${card('Mapa de rotación','', bd(rotmap))}
+    <div class="grid2">${card('Arranques y cierres','Marcador en cada tramo y quién estuvo más en cancha', arr)}${card('Quinteto titular de cada partido','', st)}</div>
+    <div class="grid2">${card('Qué pasa cuando entra cada jugador','Diferencia en el marcador 3 min antes y 3 min después de entrar', ent)}${card('Rachas del rival','8+ puntos del rival con UDLAP anotando 2 o menos', runs)}</div>
+    <div class="grid2">${card('Clutch: partidos','Últimos 5 min del 4.º cuarto y TE con 5 puntos o menos', clg)}${card('Clutch: jugadores','', clp)}</div>
+    <div class="grid2">${card('Cómo terminan nuestras posesiones en clutch','', bd(cle))}${card('Impacto ajustado por compañeros','Cuánto suma o resta cada jugador por 100 posesiones, separando el efecto de con quién jugó. Con pocos partidos es orientativo.', bd(imp))}</div>
+    ${card('Quintetos proyectados','Mejores combinaciones según el modelo, entre los jugadores con más minutos', proj)}
+  </div>`;
+  el.querySelector('#dk').onchange = e=>{ cst.duoKind = e.target.value; cRot(S, el); };
+  el.querySelector('#alllu').onchange = e=>{ cst.allLus = e.target.checked; cRot(S, el); };
+  const rg = el.querySelector('#rotg'); if (rg) rg.onchange = e=>{ cst.rotGame = +e.target.value; cRot(S, el); };
+}
+
+function cPerd(S, el){
+  const T = S.tov, maxb = Math.max(1, ...T.bins.flat());
+  const types = tbl([{h:'Tipo', l:1, num:false, f:r=>r.t}, {h:'Pérdidas', f:r=>`${r.n} ${netBar(-r.n, Math.max(...T.types.map(x=>x.n),1))}`}, {h:'% del total', f:r=>pctS(r.p)}, {h:'Robadas', f:r=>r.rob}, {h:'Pts rival', f:r=>r.pts}, {h:'Pts por pérdida', f:r=>r.ppp.toFixed(2)}], T.types);
+  const bins = `<div class="tbins">${T.bins.map((q,qi)=>q.map((v,bi)=>`<div><b class="num">${v}</b><i style="height:${v/maxb*100}%"></i><small>${qi+1}C ${bi*2.5}-${(bi+1)*2.5}</small></div>`).join('')).join('')}</div>`;
+  const byq = tbl([{h:'Cuarto', l:1, num:false, f:r=>r.q}, {h:'Pérdidas', f:r=>r.n}, {h:'Por partido', f:r=>n1(r.pp)}, {h:'Robadas', f:r=>r.rob}, {h:'Pts rival', f:r=>r.pts}], T.byq);
+  const pl = tbl([{h:'Jugador', l:1, num:false, f:r=>esc(r.n)}, {h:'Pérd.', f:r=>r.tov}, {h:'Por partido', f:r=>n1(r.pp)}, {h:'Por 40 min', f:r=>n1(r.p40)}, {h:'% pérdidas', f:r=>`${pctS(r.pct)} ${netBar(-(r.pct||0),40)}`},
+    {h:'Ast/pérd', f:r=>r.astto===null?'–':r.astto.toFixed(2)}, {h:'Robadas', f:r=>r.rob}, {h:'Pts rival', f:r=>r.pts}, {h:'Mal pase', f:r=>r.mal}, {h:'Control', f:r=>r.ctrl}, {h:'Fuera', f:r=>r.fuera}, {h:'Falta ataque', f:r=>r.fa}, {h:'Otras', f:r=>r.otras}], T.players);
+  const gm = tbl([{h:'Fecha', l:1, num:false, f:r=>esc(r.fecha||'–')}, {h:'Rival', l:1, num:false, f:r=>esc(r.rival)}, {h:'Pérdidas', f:r=>r.n}, {h:'Robadas', f:r=>r.rob}, {h:'Pts rival', f:r=>r.pts}], T.games);
+  const lus = tbl([{h:'Quinteto', l:1, num:false, f:r=>esc(r.n)}, {h:'Min', f:r=>n1(r.min)}, {h:'Pérd.', f:r=>r.tov}, {h:'% pérdidas', f:r=>`<b class="dn">${pctS(r.tovp)}</b>`}], T.lus);
+  el.innerHTML = `<div class="lead2">UDLAP perdió <b>${T.total}</b> balones (<b>${n1(T.pg)}</b> por partido); <b>${T.stolen}</b> fueron robos del rival, que convirtió <b>${T.pts}</b> puntos tras esas pérdidas.</div>
+    <div class="stack"><div class="grid2">${card('Tipo de pérdida','Robadas = el rival se quedó con el balón en juego', types)}${card('¿En qué momento las perdemos?','Pérdidas por tramo de 2.5 minutos de cada cuarto', bd(bins)+byq)}</div>
+    ${card('Pérdidas por jugador','% pérdidas = de las posesiones que termina el jugador (tiro, tiros libres o pérdida), cuántas acaban en pérdida', pl)}
+    <div class="grid2">${card('Por partido','', gm)}${card('Quintetos que más pierden','% de sus posesiones que terminan en pérdida', lus)}</div>
+    ${card('Qué trabajar','', bd(bullets(T.auto)))}</div>`;
+}
+
+function cDef(S, el){
+  const D = S.def;
+  const rivals = [...new Set(D.shots.map(s=>s[4]))];
+  const shots = seasonShots(D.shots.filter(s=>cst.defRival==='all'||s[4]===cst.defRival), s=>({c:'#ff7a1a', team:s[4], per:'', who:'', label:s[5]}));
+  const zu = Object.fromEntries(D.zones_u.map(z=>[z.z, z]));
+  const zones = tbl([{h:'Zona', l:1, num:false, f:r=>r.z}, {h:'Anot.', f:r=>r.m}, {h:'Int.', f:r=>r.a}, {h:'% rival', f:r=>`${pctS(r.p)} ${netBar(r.p||0,100)}`}, {h:'% de tiros', f:r=>pctS(r.share)}, {h:'Pts/tiro', f:r=>r.pps===null?'–':r.pps.toFixed(2)}, {h:'% UDLAP', f:r=>pctS((zu[r.z]||{}).p)}], D.zones);
+  const types = tbl([{h:'Tipo', l:1, num:false, f:r=>r.t}, {h:'Anot.', f:r=>r.m}, {h:'Int.', f:r=>r.a}, {h:'%', f:r=>pctS(r.p)}], D.types);
+  const pl = tbl([{h:'Jugador', l:1, num:false, f:r=>esc(r.n)}, {h:'Min', f:r=>n1(r.min)}, {h:'Tiros rival', f:r=>r.tiros}, {h:'eFG% rival con', f:r=>pctS(r.efgcon)}, {h:'eFG% rival sin', f:r=>pctS(r.efgsin)},
+    {h:'Diferencia', f:r=>`<b class="${cl(-(r.dif||0))}">${sg1(r.dif)}</b>`}, {h:'% aro con', f:r=>pctS(r.aro_con)}, {h:'% aro sin', f:r=>pctS(r.aro_sin)}, {h:'3P% rival con', f:r=>pctS(r.tp_con)}, {h:'3P% rival sin', f:r=>pctS(r.tp_sin)}], D.players);
+  const org = tbl([{h:'Rival', l:1, num:false, f:r=>esc(r.rival)}, {h:'Pts', f:r=>`<b>${r.pts}</b>`}, {h:'Pintura', f:r=>r.pintura}, {h:'Tras pérdida', f:r=>r.perdida}, {h:'2a oport.', f:r=>r.segunda}, {h:'Contraataque', f:r=>r.contra}, {h:'Triples', f:r=>r.triples}, {h:'Libres', f:r=>r.libres}, {h:'Banca', f:r=>r.banca}], D.origin);
+  const hurt = tbl([{h:'Rival', l:1, num:false, f:r=>esc(r.rival)}, {h:'Jugador', l:1, num:false, f:r=>esc(title(r.n))}, {h:'Pts', f:r=>`<b>${r.pts}</b>`}, {h:'TC', f:r=>r.tc}, {h:'Triples', f:r=>r.tp}, {h:'TL', f:r=>r.tl}, {h:'Reb', f:r=>r.reb}], D.hurt);
+  el.innerHTML = `<div class="lead2">Los rivales tiran <b>${pctS(D.efg)}</b> de tiro efectivo contra UDLAP.</div>
+    <div class="stack"><div class="grid2">${card('Mapa de tiros del rival','Todos los tiros de campo de los rivales en una media cancha', bd(`<select id="drv"><option value="all">Todos los rivales</option>${rivals.map(r=>`<option ${cst.defRival===r?'selected':''}>${esc(r)}</option>`).join('')}</select>
+        <div class="courtwrap" style="max-width:520px;margin:12px auto 0">${court(shots,true,true)}<div class="tip"></div></div>`))}
+      <div class="stack">${card('Eficiencia del rival por zona','% UDLAP = nuestro acierto en esa zona, como referencia', zones)}${card('Tipo de tiro de 2 del rival','', types)}</div></div>
+    ${card('Defensa con cada jugador en cancha','Cómo tira el rival con el jugador en cancha y sin él (eFG% más bajo con él = mejor)', pl)}
+    <div class="grid2">${card('De dónde salen los puntos del rival','Puntos por partido según su origen (una canasta puede contar en más de una columna)', org)}${card('Quién nos hizo daño','Los dos máximos anotadores de cada rival', hurt)}</div>
+    ${card('Lectura defensiva','', bd(bullets(D.auto)))}</div>`;
+  el.querySelector('#drv').onchange = e=>{ cst.defRival = e.target.value; cDef(S, el); };
+  bindTips(el.querySelector('.courtwrap'), shots);
+}
+
+function cCans(S, el){
+  const F = S.fat;
+  const dbars = arr => { const mx = Math.max(5, ...arr.map(r=>Math.abs(r.net||0)));
+    return `<div class="dbars">${arr.map(r=>`<div><div class="dcol"><i style="${(r.net||0)>=0?'bottom:50%':'top:50%'};height:${Math.abs(r.net||0)/mx*50}%;background:${(r.net||0)>=0?'var(--good)':'var(--bad)'}"></i><b class="num">${r.net===null?'–':sg1(r.net)}</b></div><small>${r.b}</small><small>${n1(r.min)} min</small></div>`).join('')}</div>`; };
+  const labels = cst.curve==='seq' ? ['0-3 min','3-6 min','6-9 min','9+ min'] : ['0-10 min','10-20 min','20-30 min','30+ min'];
+  const heat = v => v===null ? 'background:var(--card2);color:var(--ink3)' : `background:${v>=0?`rgba(46,230,166,${Math.min(.85,.15+Math.abs(v)/40)})`:`rgba(255,92,92,${Math.min(.85,.15+Math.abs(v)/40)})`};color:#fff`;
+  const curve = `<div class="scroll"><table class="ct heat"><thead><tr><th style="text-align:left">Jugador</th>${labels.map(l=>`<th>${l}</th>`).join('')}</tr></thead><tbody>
+    ${F.curves.map(c=>`<tr><td style="text-align:left">${esc(c.n)}</td>${c[cst.curve].map(x=>`<td class="num" style="${heat(x.net)}">${x.net===null?(x.min?`<small>${n1(x.min)} min</small>`:'–'):sg1(x.net)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <div class="sub" style="font-size:12px;padding:8px 18px 14px">Net del equipo con el jugador en cancha, por tramo. Las celdas con menos de ${Math.round(10*Math.max(.5,Math.min(1,S.team.games/10)))} min de muestra quedan vacías (se ven los minutos).</div>`;
+  const split = tbl([{h:'Jugador', l:1, num:false, f:r=>esc(r.n)}, {h:'Min totales', f:r=>n1(r.min)}, {h:'Tramos', f:r=>r.tramos}, {h:'Tramos por partido', f:r=>n1(r.tpp)}, {h:'Promedio por tramo', f:r=>n1(r.prom)}, {h:'Tramo más largo', f:r=>n1(r.max)}, {h:'% en tramos largos', f:r=>`${pctS(r.largos)} ${netBar(r.largos||0,100)}`}], F.split);
+  el.innerHTML = `<div class="lead2">"Minutos seguidos" = cuánto lleva el jugador en cancha desde su última entrada. "Minutos acumulados" = lo que lleva jugado en el partido. Net = diferencia por 100 posesiones.</div>
+    <div class="stack"><div class="grid2">${card('Equipo según minutos seguidos','Net del equipo según cuánto llevan seguidos en cancha sus jugadores', bd(dbars(F.seq)))}${card('Equipo según minutos acumulados','', bd(dbars(F.acc)))}</div>
+    ${card('Curva de cada jugador', `<select id="cv"><option value="seq" ${cst.curve==='seq'?'selected':''}>Minutos seguidos</option><option value="acc" ${cst.curve==='acc'?'selected':''}>Minutos acumulados</option></select>`, curve)}
+    ${card('Cómo se reparten sus minutos','Tramo = periodo seguido en cancha sin salir; % en tramos largos = minutos jugados en tramos de 8+ min', split)}
+    ${card('Lectura para la rotación','', bd(bullets(F.auto)))}</div>`;
+  el.querySelector('#cv').onchange = e=>{ cst.curve = e.target.value; cCans(S, el); };
+}
+
+function cFichas(S, el){
+  const list = S.players; if (!list.length){ el.innerHTML = card('Fichas','', bd('<div class="sub">Sin jugadores.</div>')); return; }
+  if (!cst.ficha || !S.fichas[cst.ficha]) cst.ficha = list[0].k;
+  const P = list.find(p=>p.k===cst.ficha), F = S.fichas[cst.ficha], t = F.tiles;
+  const num = P.num, code = OWNC();
+  const roster = (ROSTERS[code]||{players:[]}).players.find(r=>String(r.num)===String(num));
+  const mx = Math.max(10, ...F.games.map(g=>g.pts));
+  const chart = `<div class="pgbars">${F.games.map(g=>`<div title="${esc(g.rival)}: ${g.pts} pts, ${g.pm>0?'+':''}${g.pm}"><b class="num">${g.pts}</b><i style="height:${g.pts/mx*100}%;background:${g.pm>=0?'var(--good)':'var(--bad)'}"></i><small>${esc(g.rival)}</small></div>`).join('')}</div>`;
+  const games = tbl([{h:'Fecha', l:1, num:false, f:r=>esc(r.fecha||'–')}, {h:'Rival', l:1, num:false, f:r=>esc(r.rival)}, {h:'Min', f:r=>n1(r.min)}, {h:'Pts', f:r=>`<b>${r.pts}</b>`}, {h:'Reb', f:r=>r.reb}, {h:'Ast', f:r=>r.ast}, {h:'Rob', f:r=>r.stl}, {h:'Pérd', f:r=>r.tov}, {h:'TC', f:r=>r.tc}, {h:'3P', f:r=>r.tp}, {h:'TL', f:r=>r.tl}, {h:'+/-', cls:r=>cl(r.pm), f:r=>(r.pm>0?'+':'')+r.pm}, {h:'Val', f:r=>r.val}], F.games);
+  const shots = seasonShots(S.shots_u.filter(s=>s[4]===cst.ficha), s=>({c:col(code), team:'UDLAP', per:'', who:P.n, label:s[5]}));
+  const zones = tbl([{h:'Zona', l:1, num:false, f:r=>r.z}, {h:'Anot.', f:r=>r.m}, {h:'Int.', f:r=>r.a}, {h:'%', f:r=>pctS(r.p)}, {h:'% de sus tiros', f:r=>pctS(r.share)}], F.zones.filter(z=>z.a));
+  const on = F.on||{}, off = F.off||{};
+  const cmpRows = [['Net (por 100 posesiones)', sg1(on.net), sg1(off.net)], ['Puntos que permitimos (por 100)', n1(on.drtg), n1(off.drtg)], ['eFG% del equipo', pctS(on.efg), pctS(off.efg)],
+    ['eFG% del rival', pctS(on.oefg), pctS(off.oefg)], ['% de posesiones con pérdida', pctS(on.tovp), pctS(off.tovp)], ['% de rebote ofensivo', pctS(on.orbp), pctS(off.orbp)]];
+  const withHim = `<div class="scroll"><table class="ct"><thead><tr><th style="text-align:left">Medida</th><th>Con él</th><th>Sin él</th></tr></thead><tbody>${cmpRows.map(r=>`<tr><td style="text-align:left">${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td></tr>`).join('')}</tbody></table></div>`;
+  const mates = [...F.mates.best.map(m=>['Mejor', m]), ...F.mates.worst.map(m=>['Menos productiva', m])];
+  const mateTbl = tbl([{h:'Dupla', l:1, num:false, f:r=>r[0]}, {h:'Compañero', l:1, num:false, f:r=>esc(r[1].n.split(' + ').filter(x=>x!==P.n).join(''))}, {h:'Min juntos', f:r=>n1(r[1].min)}, {h:'Net', f:r=>`<b class="${cl(r[1].net)}">${sg1(r[1].net)}</b>`}], mates);
+  const tv = F.tov;
+  const tovTbl = tv ? `<div class="scroll"><table class="ct"><tbody>
+     <tr><td style="text-align:left">Pérdidas por 40 min</td><td class="num">${n1(tv.p40)}</td></tr><tr><td style="text-align:left">% de sus posesiones que terminan en pérdida</td><td class="num">${pctS(tv.pct)}</td></tr>
+     <tr><td style="text-align:left">Mal pase · pérdida de control · fuera</td><td class="num">${tv.mal} · ${tv.ctrl} · ${tv.fuera}</td></tr><tr><td style="text-align:left">Puntos del rival tras sus pérdidas</td><td class="num">${tv.pts}</td></tr></tbody></table></div>` : bd('<div class="sub">Sin pérdidas.</div>');
+  const seq = tbl([{h:'Tramo', l:1, num:false, f:r=>r.b}, {h:'Min', f:r=>n1(r.min)}, {h:'Net', cls:r=>cl(r.net), f:r=>r.net===null?'–':sg1(r.net)}, {h:'eFG%', f:r=>pctS(r.efg)}, {h:'Pts/40', f:r=>n1(r.pts40)}, {h:'Pérd/40', f:r=>n1(r.tov40)}], F.seq);
+  el.innerHTML = `<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px"><span class="sub">Jugador</span>
+      <select id="fsel">${list.map(p=>`<option value="${esc(p.k)}" ${p.k===cst.ficha?'selected':''}>${esc(p.n)} (#${esc(p.num)})</option>`).join('')}</select></div>
+    <div class="phead" style="margin:0 0 14px">${numBadge(code,num,'lg')}<div class="pinfo"><div class="pname">${esc(roster?roster.name:P.n)} · #${esc(num)}</div>
+      <div class="sub">${t.pj} partido${t.pj===1?'':'s'}, ${t.tit} como titular${roster?` · ${esc(roster.pos)} · ${(roster.alt/100).toFixed(2)} m`:''}</div></div></div>
+    <div class="tiles">${[['Minutos',n1(t.min),'por partido'],['Puntos',n1(t.pts),`${n1(t.pts40)} por 40 min`],['Rebotes',n1(t.reb),`${n1(t.oreb)} ofensivos`],['Asistencias',n1(t.ast),`${n1(t.stl)} robos`],['Tiro verdadero',pctS(t.ts),`uso ${pctS(t.usg)}`],['+/- temporada',(t.pm>0?'+':'')+t.pm,`${sg1(t.pm40)} por 40 min`,cl(t.pm)]].map(([a,b,c,k])=>`<div><span>${a}</span><b class="num ${k||''}">${b}</b><small>${c}</small></div>`).join('')}</div>
+    <div class="stack">${card('Fortalezas y aspectos a trabajar','Generadas a partir de sus números comparados con el promedio del equipo', bd(`<div class="fw"><div><b class="up">Fortalezas</b>${bullets(F.fort)}</div><div><b class="dn">A trabajar</b>${bullets(F.trab)}</div></div>`))}
+    <div class="grid2">${card('Partido a partido','Puntos por partido; el color indica el +/- con él en cancha', bd(chart)+games)}${card('Sus tiros','', bd(`<div class="courtwrap" style="max-width:460px;margin:0 auto">${court(shots,true,true)}<div class="tip"></div></div>`)+zones)}</div>
+    <div class="grid2">${card('Con él en cancha','', withHim)}<div class="stack">${card('Con quién rinde','', mateTbl)}${card('Pérdidas','', tovTbl)}</div></div>
+    ${card('Según minutos seguidos en cancha','', seq)}</div>`;
+  el.querySelector('#fsel').onchange = e=>{ cst.ficha = e.target.value; cFichas(S, el); };
+  bindTips(el.querySelector('.courtwrap'), shots);
+}
 const coachState = {team:null};
 function gameCoach(g, el){
   if (!COACH){ lockBox(el); return; }
-  const C = COACH[g.id]; if (!C){ el.innerHTML = `<div class="card"><div class="bd empty">Sin datos de coaches para este partido.</div></div>`; return; }
+  const C = COACH.games[g.id]; if (!C){ el.innerHTML = `<div class="card"><div class="bd empty">Sin datos de coaches para este partido.</div></div>`; return; }
   if (coachState.team===null || coachState.gid!==g.id){ coachState.gid = g.id; const a = g.teams.findIndex(t=>t.code==='AZT'); coachState.team = a>=0 ? a : 0; }
   const ti = coachState.team, t = g.teams[ti], T = C.teams[ti];
   const P = pno => t.pl.find(q=>q.pno===+pno) || {n:'#'+pno, num:'', ln:''};
