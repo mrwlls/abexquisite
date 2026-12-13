@@ -206,6 +206,7 @@ footer b{color:var(--ink2)}
 .pav:hover{opacity:1}
 .phead{display:flex;align-items:center;gap:16px;margin-top:14px}
 .pinfo{flex:1}
+.pfull{color:var(--ink2);font-size:13px;font-weight:600;margin-top:3px}
 .pname{font-size:30px;font-weight:900;letter-spacing:-.02em;line-height:1.05}
 .phead .sub{display:flex;align-items:center;gap:6px;margin:5px 0 8px}
 .pbig{display:flex;gap:18px;color:var(--ink2);font-weight:700}
@@ -239,6 +240,19 @@ footer b{color:var(--ink2)}
 .notes div{display:flex;gap:10px;align-items:center;font-weight:600}
 a.plname:hover,a.ld:hover .who div{color:var(--accent)}
 @media (max-width:720px){.sgrid{grid-template-columns:repeat(6,minmax(0,1fr))}.sgrid .st b{font-size:18px}.pname{font-size:24px}.pbig b{font-size:28px}.pnum.lg{width:60px;height:60px;font-size:22px}}
+
+/* plantel */
+.roster{display:grid;gap:2px;padding-top:2px}
+.rrow{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.rrow:first-child{border-top:0}
+.rrow .who{flex:1;min-width:0}
+.rrow .who div{font-weight:700}
+.rrow .who small{color:var(--ink2)}
+.rrow .v{font-weight:900;font-size:17px}
+.rrow .v small{font-size:11px;color:var(--ink2);font-weight:700}
+a.rrow:hover .who div{color:var(--accent)}
+.staff{display:grid;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px;font-weight:600}
+.staff span{color:var(--ink2);font-weight:600;margin-right:8px}
 
 /* móvil: barra de navegación abajo, como app */
 @media (max-width:720px){
@@ -282,6 +296,7 @@ a.plname:hover,a.ld:hover .who div{color:var(--accent)}
 const GAMES = /*__DATA__*/null;
 
 const LOGOS = /*__LOGOS__*/{};
+const ROSTERS = /*__ROSTERS__*/{};
 const COLORS = {AZT:'#1fa36a', UPM:'#3b82f6', ACJ:'#8b5cf6'};
 const PALETTE = ['#7a3fd1','#c2304a','#1b8aa6','#b8860b','#4b5563','#d14f9b','#3f7d20'];
 const colorCache = {};
@@ -442,10 +457,17 @@ function viewTeam(code){
     <td class="num">${f1(p.secs/60/p.pj)}</td><td class="num"><b>${f1(p.pts/p.pj)}</b></td><td class="num">${f1(p.reb/p.pj)}</td><td class="num">${f1(p.ast/p.pj)}</td><td class="num">${f1(p.stl/p.pj)}</td>
     <td class="num">${pct(p.fgm,p.fga)}</td><td class="num">${pct(p.tpm,p.tpa)}</td><td class="num">${pct(p.ftm,p.fta)}</td><td class="num">${f1(p.val/p.pj)}</td></tr>`).join('')}
    </tbody></table></div></div>
+   <div class="stack">
+   ${ROSTERS[code]?`<div class="card"><div class="hd"><h2>Plantel</h2><span class="sub">${ROSTERS[code].players.length} jugadores</span></div><div class="bd roster">
+     ${ROSTERS[code].players.map(r=>{ const k = P.find(x=>x.num===r.num); const href = k ? lastGameOf(k.k) : null;
+       return `<${href?`a href="${href}"`:'div'} class="rrow">${numBadge(code,r.num,'sm')}<div class="who"><div>${esc(r.name)}</div><small>${esc(r.pos)}${r.alt?` · ${(r.alt/100).toFixed(2)} m`:''}${r.peso?` · ${esc(r.peso)} kg`:''}${r.edad?` · ${r.edad} años`:''}</small></div>${k?`<span class="v num">${f1(k.pts/k.pj)}<small> pts</small></span>`:'<span class="sub">Sin jugar</span>'}</${href?'a':'div'}>`; }).join('')}
+     ${ROSTERS[code].staff.length?`<div class="staff">${ROSTERS[code].staff.map(x=>`<div><span>${esc(x.rol)}</span>${esc(x.nombre)}</div>`).join('')}</div>`:''}
+   </div></div>`:''}
    <div class="card"><div class="hd"><h2>Partidos</h2></div><table><tbody>
    ${gs.map(g=>{const i=g.teams.findIndex(t=>t.code===code), me=g.teams[i], op=g.teams[1-i], w=me.score>op.score;
      return `<tr><td><a class="tcell" href="#partido-${g.id}">vs ${badge(op.code,'sm')}${esc(op.name)}</a></td><td><a href="#partido-${g.id}"><span class="res ${w?'w':'l'}">${w?'G':'P'}</span> <span class="num">${me.score}-${op.score}</span>${g.ot?' <small class="sub">TE</small>':''}</a></td></tr>`}).join('')}
    </tbody></table></div>
+   </div>
   </div>`;
 }
 
@@ -569,7 +591,8 @@ const FOUL = {personal:'Falta personal', offensive:'Falta en ataque', technical:
 
 function describe(e, g){
   const [per,gt,tno,pno,player,type,sub,ok] = e;
-  const who = title(player), team = tno ? g.teams[tno-1].name : '';
+  const rp = tno ? g.teams[tno-1].pl.find(q=>q.pno===pno) : null;
+  const who = rp ? rp.n : title(player), team = tno ? g.teams[tno-1].name : '';
   switch(type){
     case '2pt': case '3pt': return `${who} ${ok?'anota':'falla'} ${type==='3pt'?'triple':'tiro de 2'}${SHOT[sub]?` (${SHOT[sub]})`:''}`;
     case 'freethrow': return `${who} ${ok?'anota':'falla'} tiro libre ${sub.replace('of',' de ')}`;
@@ -800,7 +823,7 @@ function viewPlayer(gid, ti, pno){
       if ((type==='2pt'||type==='3pt') && ok){ flushFt(); add(e, describe(e,g).replace(/^\S+\s\S+\s/, ''), true); }
       else if (type==='steal'){ flushFt(); add(e, 'Robo', false); }
       else if (type==='block'){ flushFt(); add(e, 'Tapón', false); }
-      else if (type==='assist'){ flushFt(); let j=i-1; while(j>=0 && !(g.pbp[j][11] && g.pbp[j][2]===ti+1)) j--; add(e, `Asistencia a ${j>=0?title(g.pbp[j][4]):''}`, false); }
+      else if (type==='assist'){ flushFt(); let j=i-1; while(j>=0 && !(g.pbp[j][11] && g.pbp[j][2]===ti+1)) j--; add(e, `Asistencia a ${j>=0?nameOf(g.pbp[j][3]):''}`, false); }
     });
     flushFt();
     /* mapa de tiro del jugador (y los tiros que asistió) */
@@ -827,8 +850,9 @@ function viewPlayer(gid, ti, pno){
 
     <div class="phead">
       ${numBadge(t.code,p.num,'lg')}
-      <div class="pinfo"><div class="pname">${esc(p.fn?title(p.fn)+' '+title(p.ln):p.n)}</div>
-        <div class="sub">${badge(t.code,'sm')} ${esc(t.name)} · #${esc(p.num)}${p.pos?' · '+esc(p.pos):''}</div>
+      <div class="pinfo"><div class="pname">${esc(p.fn?title(p.fn)+' '+(p.full?p.ln:title(p.ln)):p.n)}</div>
+        ${p.full?`<div class="pfull">${esc(p.full)}</div>`:''}
+        <div class="sub">${badge(t.code,'sm')} ${esc(t.name)} · #${esc(p.num)} · ${esc(p.rpos||p.pos||'')}${p.alt?` · ${(p.alt/100).toFixed(2)} m`:''}${p.peso?` · ${esc(p.peso)} kg`:''}${p.edad?` · ${p.edad} años`:''}</div>
         <div class="pbig"><span><b class="num">${full.pts}</b> pts</span><span><b class="num">${full.reb}</b> reb</span><span><b class="num">${full.ast}</b> ast</span></div></div>
       <div class="pval"><b class="num">${full.val}</b><span>VAL</span></div>
     </div>

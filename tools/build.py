@@ -22,6 +22,59 @@ def read_csv(name):
         return list(csv.DictReader(f))
 
 
+import unicodedata, datetime
+
+
+def norm(x):
+    return ''.join(c for c in unicodedata.normalize('NFD', x or '') if unicodedata.category(c) != 'Mn').upper().strip()
+
+
+# plantillas: data/plantillas/<CODIGO>.csv (numero,nombres,apellido_paterno,...) y staff.csv
+ROSTERS, STAFF = {}, {}
+_pdir = os.path.join(ROOT, 'data', 'plantillas')
+if os.path.isdir(_pdir):
+    for f in sorted(os.listdir(_pdir)):
+        if f == 'staff.csv':
+            for r in csv.DictReader(open(os.path.join(_pdir, f), encoding='utf-8')):
+                STAFF.setdefault(r['equipo'], []).append({'rol': r['rol'], 'nombre': r['nombre']})
+        elif f.endswith('.csv'):
+            ROSTERS[f[:-4].upper()] = list(csv.DictReader(open(os.path.join(_pdir, f), encoding='utf-8')))
+TODAY = datetime.date.today()
+
+
+def age(born):
+    try:
+        b = datetime.date.fromisoformat(born)
+    except ValueError:
+        return None
+    return TODAY.year - b.year - ((TODAY.month, TODAY.day) < (b.month, b.day))
+
+
+def roster_public(code):
+    out = []
+    for r in ROSTERS.get(code, []):
+        first = r['nombres'].split()[0]
+        out.append({'num': r['numero'], 'full': f"{r['nombres']} {r['apellido_paterno']} {r['apellido_materno']}".strip(),
+                    'name': f"{first} {r['apellido_paterno']}", 'pos': r.get('posicion', ''),
+                    'alt': r.get('estatura_cm', ''), 'peso': r.get('peso_kg', ''), 'edad': age(r.get('nacimiento', ''))})
+    return out
+
+
+def apply_roster(code, p, gid):
+    for r in ROSTERS.get(code, []):
+        if str(r['numero']) != str(p['num']):
+            continue
+        if norm(r['apellido_paterno']) != norm(p['ln']) and norm(r['apellido_paterno']) not in norm(p['ln']):
+            print(f"  aviso {gid}: #{p['num']} es '{p['fn']} {p['ln']}' en FIBA pero '{r['nombres']} {r['apellido_paterno']}' en la plantilla de {code}; no se cambió")
+            return
+        first = r['nombres'].split()[0]
+        p.update(fn=first, ln=r['apellido_paterno'], n=f"{first[0]}. {r['apellido_paterno']}",
+                 full=f"{r['nombres']} {r['apellido_paterno']} {r['apellido_materno']}".strip(),
+                 rpos=r.get('posicion', ''), alt=r.get('estatura_cm', ''), peso=r.get('peso_kg', ''),
+                 edad=age(r.get('nacimiento', '')))
+        return
+
+
 CAL = {r['id']: r for r in read_csv('calendario.csv') if r.get('rama', rama) == rama}
 TEAMS = {r['nombre_fiba'].strip().upper(): r for r in read_csv('equipos.csv')}
 
@@ -63,6 +116,9 @@ def game(path, gid):
             row.update(pno=int(pno), n=p['name'], fn=p.get('firstName', ''), ln=p.get('familyName', ''),
                        num=p.get('shirtNumber', ''), pos=p.get('playingPosition', ''), st=p.get('starter', 0))
             players.append(row)
+        code_final = (TEAMS.get(tm['name'].strip().upper(), {}).get('codigo') or tm['code'])
+        for row in players:
+            apply_roster(code_final, row, gid)
         players.sort(key=lambda r: (-r['st'], -clock_secs(r['min'] + ':0') if r['min'] else 0))
         alias = TEAMS.get(tm['name'].strip().upper(), {})
         teams.append({
@@ -120,6 +176,7 @@ if os.path.isdir(ldir):
             logos[code.upper()] = 'logos/' + f
 html = open(tpl, encoding='utf-8').read().replace('/*__DATA__*/null', json.dumps(games, ensure_ascii=False, separators=(',', ':')))
 html = html.replace('/*__LOGOS__*/{}', json.dumps(logos))
+html = html.replace('/*__ROSTERS__*/{}', json.dumps({c: {'players': roster_public(c), 'staff': STAFF.get(c, [])} for c in set(ROSTERS) | set(STAFF)}, ensure_ascii=False))
 open(out, 'w', encoding='utf-8').write(html)
 print('partidos:', [(g['id'], g['jornada'], g['fecha'], g['teams'][0]['code'], g['teams'][0]['score'], g['teams'][1]['code'], g['teams'][1]['score']) for g in games])
 print('bytes:', len(html))

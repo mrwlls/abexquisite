@@ -20,6 +20,12 @@ El usuario adjunta `data.json` de FIBA y dice rama, jornada y fecha.
 5. Commit en `main` con mensaje en español (p. ej. "Jornada 3: 2 partidos varonil") y push.
 6. Resume al usuario: partidos agregados, cambios en la tabla y cualquier problema.
 
+## Plantillas
+`data/plantillas/<CODIGO>.csv` (numero,nombres,apellido_paterno,apellido_materno,posicion,estatura_cm,
+peso_kg,nacimiento,pais) y `data/plantillas/staff.csv`. El build cruza cada jugador de FIBA por número
+y apellido; si no coinciden, avisa y no cambia el nombre. En la página solo se muestra la edad, no la
+fecha de nacimiento.
+
 ## Qué se genera solo
 `tools/build.py` arma todo desde los data.json: marcadores, tabla, líderes, equipos, página de
 partido (resumen, box score, play-by-play, mapa de tiro) y página de cada jugador en cada partido
