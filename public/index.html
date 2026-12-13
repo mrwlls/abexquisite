@@ -192,6 +192,7 @@ footer b{color:var(--ink2)}
 /* jugador */
 .pnum{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;color:#fff;font-weight:900;font-size:16px;flex:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
 .pnum.sm{width:28px;height:28px;font-size:11px}
+.pnum.photo{object-fit:cover;box-shadow:0 0 0 2px var(--c,transparent)}
 .pnum.lg{width:76px;height:76px;font-size:28px}
 .pstrip{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:2px 0 12px;margin-bottom:6px;border-bottom:1px solid var(--line)}
 .pstrip::-webkit-scrollbar{display:none}
@@ -297,6 +298,7 @@ const GAMES = [{"id":"2902080","jornada":"","fecha":"","teams":[{"name":"UP MEXI
 
 const LOGOS = {"AZT": "logos/AZT.png"};
 const ROSTERS = {"AZT": {"players": [{"num": "0", "full": "Jairo Adriel Talavera Montalvo", "name": "Jairo Talavera", "pos": "Movedor", "alt": "180", "peso": "78", "edad": 18}, {"num": "2", "full": "Misael Palafox Silva", "name": "Misael Palafox", "pos": "Guardia", "alt": "186", "peso": "68", "edad": 20}, {"num": "6", "full": "Álvaro Alejandro Colorado Cruz", "name": "Álvaro Colorado", "pos": "Movedor", "alt": "182", "peso": "87", "edad": 19}, {"num": "7", "full": "Dylan Aguilera Castorena", "name": "Dylan Aguilera", "pos": "Delantero pequeño", "alt": "190", "peso": "100", "edad": 19}, {"num": "9", "full": "Marco Ramirez Torres", "name": "Marco Ramirez", "pos": "Guardia", "alt": "187", "peso": "81", "edad": 18}, {"num": "10", "full": "Ángel Uriel Escarcega Alfaro", "name": "Ángel Escarcega", "pos": "Movedor", "alt": "180", "peso": "76", "edad": 19}, {"num": "14", "full": "Cristopher Alejandro Benitez Garcia", "name": "Cristopher Benitez", "pos": "Delantero pequeño", "alt": "194", "peso": "101", "edad": 19}, {"num": "15", "full": "Alfonso Vélez Zepeda", "name": "Alfonso Vélez", "pos": "Delantero pequeño", "alt": "195", "peso": "94", "edad": 20}, {"num": "16", "full": "Juan Carlos Camarena Rodriguez", "name": "Juan Camarena", "pos": "Guardia", "alt": "184", "peso": "80", "edad": 19}, {"num": "18", "full": "Fernando Duarte Rodríguez", "name": "Fernando Duarte", "pos": "Delantero", "alt": "185", "peso": "74", "edad": 19}, {"num": "21", "full": "Talel Agustín González Soto", "name": "Talel González", "pos": "Centro", "alt": "198", "peso": "108", "edad": 21}, {"num": "22", "full": "Jose Paul Gomez Medina", "name": "Jose Gomez", "pos": "Centro", "alt": "203", "peso": "98", "edad": 19}, {"num": "23", "full": "Rodrigo Rodríguez Ponce", "name": "Rodrigo Rodríguez", "pos": "Delantero", "alt": "205", "peso": "97", "edad": 22}, {"num": "45", "full": "Johan Galeana de los Santos", "name": "Johan Galeana", "pos": "Guardia tirador", "alt": "188", "peso": "80", "edad": 21}], "staff": [{"rol": "Entrenadora", "nombre": "Angelica Garcia Mancio"}, {"rol": "Médico", "nombre": "Jose Enrique Soto Herrera"}]}};
+const FOTOS = {"AZT": {"2": "fotos/AZT/2.jpg"}};
 const COLORS = {AZT:'#1fa36a', UPM:'#3b82f6', ACJ:'#8b5cf6'};
 const PALETTE = ['#7a3fd1','#c2304a','#1b8aa6','#b8860b','#4b5563','#d14f9b','#3f7d20'];
 const colorCache = {};
@@ -396,7 +398,7 @@ function leadersBox(){
   const P = playerTotals();
   return CATS.slice(0,4).concat(CATS[5]).map(c=>{
     const best = P.slice().sort((a,b)=> b[c.k]/b.pj - a[c.k]/a.pj)[0];
-    return `<a class="ld" href="${lastGameOf(best.k)}"><span class="cat">${c.l}</span>${badge(best.code,'sm')}<div class="who"><div>${esc(best.n)}</div><small>${esc(best.team)} · ${best.pj} PJ</small></div><span class="v num">${f1(best[c.k]/best.pj)}</span></a>`;
+    return `<a class="ld" href="${lastGameOf(best.k)}"><span class="cat">${c.l}</span>${faceOr(best.code,best.num)}<div class="who"><div>${esc(best.n)}</div><small>${esc(best.team)} · ${best.pj} PJ</small></div><span class="v num">${f1(best[c.k]/best.pj)}</span></a>`;
   }).join('');
 }
 
@@ -431,7 +433,7 @@ function viewLeaders(){
   ${CATS.map(c=>{
     const top = P.slice().sort((a,b)=> b[c.k]/b.pj - a[c.k]/a.pj).slice(0,8);
     return `<div class="card"><div class="hd"><h2>${c.name}</h2></div><table><tbody>${top.map((p,i)=>
-      `<tr><td><a class="tcell" href="${lastGameOf(p.k)}"><span class="pos">${i+1}</span>${badge(p.code,'sm')}<span>${esc(p.n)} <small class="sub">${esc(p.code)}</small></span></a></td>
+      `<tr><td><a class="tcell" href="${lastGameOf(p.k)}"><span class="pos">${i+1}</span>${faceOr(p.code,p.num)}<span>${esc(p.n)} <small class="sub">${esc(p.code)}</small></span></a></td>
       <td class="dim num">${p.pj} PJ</td><td class="num"><b>${f1(p[c.k]/p.pj)}</b></td></tr>`).join('')}</tbody></table></div>`;
   }).join('')}</div>`;
 }
@@ -496,7 +498,7 @@ function gameSummary(g, el){
     const lab = {pts:'Puntos',reb:'Rebotes',ast:'Asistencias'}[k];
     return `<div style="padding:10px 0 4px;font-size:11px;font-weight:800;color:var(--ink2);letter-spacing:.4px;text-transform:uppercase">${lab}</div>` + g.teams.map(t=>{
       const p = t.pl.slice().sort((x,y)=>y[k]-x[k] || y.pts-x.pts)[0];
-      return `<a class="ld" href="${playerHref(g,g.teams.indexOf(t),p)}">${badge(t.code,'sm')}<div class="who"><div>${esc(p.n)}</div><small>${p.pts} pts · ${p.reb} reb · ${p.ast} ast · ${p.fgm}/${p.fga} TC</small></div><span class="v num">${p[k]}</span></a>`;
+      return `<a class="ld" href="${playerHref(g,g.teams.indexOf(t),p)}">${faceOr(t.code,p.num)}<div class="who"><div>${esc(p.n)}</div><small>${p.pts} pts · ${p.reb} reb · ${p.ast} ast · ${p.fgm}/${p.fga} TC</small></div><span class="v num">${p[k]}</span></a>`;
     }).join('');
   }).join('');
   const rows = [
@@ -760,7 +762,12 @@ const pkey = (code,p) => code+'|'+p.fn+' '+p.ln;
 const mmss = sec => `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
 const ord = n => n===1 ? '1er' : n+'.º';
 const playerHref = (g,ti,p) => `#jugador-${g.id}-${ti}-${p.pno}`;
-const numBadge = (code, num, cls='') => `<span class="pnum ${cls}" style="background:${col(code)}">${esc(num)}</span>`;
+const foto = (code, num) => (FOTOS[code]||{})[String(num)];
+const numBadge = (code, num, cls='') => foto(code,num)
+  ? `<img class="pnum photo ${cls}" src="${esc(foto(code,num))}" alt="#${esc(num)}" style="background:${col(code)}">`
+  : `<span class="pnum ${cls}" style="background:${col(code)}">${esc(num)}</span>`;
+/* cara del jugador si hay foto; si no, logo del equipo */
+const faceOr = (code, num) => foto(code,num) ? numBadge(code,num,'sm') : badge(code,'sm');
 function lastGameOf(key){
   for (let i=GAMES.length-1;i>=0;i--){ const g=GAMES[i];
     for (let ti=0;ti<2;ti++){ const t=g.teams[ti]; const p=t.pl.find(q=>pkey(t.code,q)===key && played(q)); if (p) return playerHref(g,ti,p); } }

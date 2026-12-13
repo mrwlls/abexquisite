@@ -174,8 +174,30 @@ if os.path.isdir(ldir):
         if ext.lower() in ('.png', '.jpg', '.jpeg', '.webp', '.svg'):
             shutil.copyfile(os.path.join(ldir, f), os.path.join(odir, f))
             logos[code.upper()] = 'logos/' + f
+# fotos: data/fotos/<CODIGO>/<numero>.jpg|png -> public/fotos/<CODIGO>/<numero>.jpg (recorte a la cara)
+fotos = {}
+fdir = os.path.join(ROOT, 'data', 'fotos')
+if os.path.isdir(fdir):
+    from PIL import Image
+    for code in sorted(os.listdir(fdir)):
+        cdir = os.path.join(fdir, code)
+        if not os.path.isdir(cdir):
+            continue
+        os.makedirs(os.path.join(ROOT, 'public', 'fotos', code), exist_ok=True)
+        for f in sorted(os.listdir(cdir)):
+            num, ext = os.path.splitext(f)
+            if ext.lower() not in ('.jpg', '.jpeg', '.png', '.webp'):
+                continue
+            im = Image.open(os.path.join(cdir, f)).convert('RGB')
+            w, h = im.size
+            side = int(min(w * 0.62, h * 0.62))
+            x0, y0 = (w - side) // 2, int(h * 0.06)
+            im.crop((x0, y0, x0 + side, y0 + side)).resize((256, 256), Image.LANCZOS).save(
+                os.path.join(ROOT, 'public', 'fotos', code, num + '.jpg'), quality=88)
+            fotos.setdefault(code.upper(), {})[num] = f'fotos/{code}/{num}.jpg'
 html = open(tpl, encoding='utf-8').read().replace('/*__DATA__*/null', json.dumps(games, ensure_ascii=False, separators=(',', ':')))
 html = html.replace('/*__LOGOS__*/{}', json.dumps(logos))
+html = html.replace('/*__FOTOS__*/{}', json.dumps(fotos))
 html = html.replace('/*__ROSTERS__*/{}', json.dumps({c: {'players': roster_public(c), 'staff': STAFF.get(c, [])} for c in set(ROSTERS) | set(STAFF)}, ensure_ascii=False))
 open(out, 'w', encoding='utf-8').write(html)
 print('partidos:', [(g['id'], g['jornada'], g['fecha'], g['teams'][0]['code'], g['teams'][0]['score'], g['teams'][1]['code'], g['teams'][1]['score']) for g in games])

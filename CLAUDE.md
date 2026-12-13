@@ -26,6 +26,10 @@ peso_kg,nacimiento,pais) y `data/plantillas/staff.csv`. El build cruza cada juga
 y apellido; si no coinciden, avisa y no cambia el nombre. En la página solo se muestra la edad, no la
 fecha de nacimiento.
 
+## Fotos
+`data/fotos/<CODIGO>/<numero>.jpg` (foto original). El build la recorta a la cara (256 px) en
+`public/fotos/`. Si el usuario manda una foto, pregunta de qué número/equipo es si no lo dice.
+
 ## Qué se genera solo
 `tools/build.py` arma todo desde los data.json: marcadores, tabla, líderes, equipos, página de
 partido (resumen, box score, play-by-play, mapa de tiro) y página de cada jugador en cada partido
