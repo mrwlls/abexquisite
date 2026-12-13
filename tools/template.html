@@ -278,6 +278,8 @@ a.rrow:hover .who div{color:var(--accent)}
 .tll{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);font-weight:700;margin-top:5px}
 .tll b{color:var(--ink)}
 @media (max-width:720px){.leadrow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.venue{text-align:center;color:var(--ink2);font-size:12.5px;font-weight:600;margin-top:10px}
+.ghead .meta2{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;color:var(--ink2);font-size:13px;font-weight:600;margin:-8px 0 18px}
 /* rachas */
 .run{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .run:first-child{border-top:0}
@@ -353,8 +355,12 @@ const f1 = x => (Math.round(x*10)/10).toFixed(1);
 const perName = (i, ot) => i < 4 ? `${i+1}C` : (ot && i===4 ? 'TE' : `TE${i-3}`);
 const finalLabel = g => g.ot ? 'FINAL / TE' : 'FINAL';
 const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-const fecha = g => { if (!g.fecha) return ''; const [y,m,d] = g.fecha.split('-').map(Number); return `${d} ${MESES[m-1]} ${y}`; };
+const DIAS = ['dom','lun','mar','mié','jue','vie','sáb'];
+const fecha = g => { if (!g.fecha) return ''; const [y,m,d] = g.fecha.split('-').map(Number);
+  return `${DIAS[new Date(Date.UTC(y,m-1,d)).getUTCDay()]} ${d} ${MESES[m-1]} ${y}`; };
+const fechaHora = g => [fecha(g), g.hora].filter(Boolean).join(' · ');
 const gameLabel = g => [g.jornada ? 'Jornada '+g.jornada : '', fecha(g)].filter(Boolean).join(' · ') || 'Partido '+g.id;
+const pinIco = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>';
 const winner = g => g.teams[0].score > g.teams[1].score ? 0 : 1;
 
 /* ---------- agregados de liga ---------- */
@@ -413,8 +419,9 @@ function teamRecord(code){ const s = standings().find(x=>x.code===code); return 
 function gameCard(g){
   const top = g.teams.reduce((best,t)=> { t.pl.forEach(p=>{ if(!best || p.pts>best.p.pts) best={p,t}; }); return best; }, null);
   return `<a class="gc" href="#partido-${g.id}">
-    <div class="top"><span class="fin">${finalLabel(g)}</span><span>${esc(gameLabel(g))}</span></div>
+    <div class="top"><span class="fin">${finalLabel(g)}</span><span>${esc(gameLabel(g))}${g.hora?' · '+esc(g.hora):''}</span></div>
     ${matchup(g,'md')}
+    ${g.sede?`<div class="venue">${pinIco} ${esc(g.sede)}</div>`:''}
     <div class="qline">${g.teams[0].q.map((_,i)=>`<span><b>${perName(i,g.ot)}</b>${g.teams[0].q[i]}-${g.teams[1].q[i]}</span>`).join('')}</div>
     <div class="lead">${badge(top.t.code,'sm')}<span><b>${esc(top.p.n)}</b> · ${top.p.pts} pts, ${top.p.reb} reb, ${top.p.ast} ast</span></div>
   </a>`;
@@ -517,7 +524,8 @@ function viewGame(id, tab){
   tab = tab || 'resumen';
   const tabs = [['resumen','Resumen'],['box','Box score'],['pbp','Play-by-play'],['tiros','Mapa de tiro']];
   app.innerHTML = `<div class="ghead">
-    <div class="meta"><span class="fin">${finalLabel(g)}</span><span>${esc(gameLabel(g))}</span></div>
+    <div class="meta"><span class="fin">${finalLabel(g)}</span><span>${esc(g.jornada?'Jornada '+g.jornada:'Partido '+g.id)}</span></div>
+    ${(g.fecha||g.sede)?`<div class="meta2">${g.fecha?`<span>${esc(fechaHora(g))}</span>`:''}${g.sede?`<span>${pinIco} ${esc(g.sede)}</span>`:''}</div>`:''}
     ${matchup(g,'lg')}
     <table class="qt"><thead><tr><th></th>${A.q.map((_,i)=>`<th>${perName(i,g.ot)}</th>`).join('')}<th>T</th></tr></thead><tbody>
     ${g.teams.map((t,i)=>`<tr><td><a class="tcell" href="#equipo-${t.code}">${badge(t.code,'sm')}${esc(t.code)}</a></td>${t.q.map(x=>`<td class="num">${x}</td>`).join('')}<td class="num"><b>${t.score}</b></td></tr>`).join('')}
@@ -662,6 +670,8 @@ function gameSummary(g, el){
       ${runsCard(g)}
       <div class="card"><div class="hd"><h2>Líderes del partido</h2></div><div class="bd" style="padding-top:4px;padding-bottom:4px">${leaders}</div></div>
       <div class="card"><div class="hd"><h2>Información</h2></div><div class="bd info">
+        <span>Fecha</span><span>${esc(fechaHora(g))||'–'}</span>
+        <span>Sede</span><span>${esc(g.sede)||'–'}</span>
         <span>Árbitros</span><span>${g.refs.map(esc).join(', ')||'–'}</span>
         <span>Asistencia</span><span>${g.att ?? '–'}</span>
         <span>Entrenadores</span><span>${esc(A.coach)} (${esc(A.code)})<br>${esc(B.coach)} (${esc(B.code)})</span>

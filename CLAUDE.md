@@ -15,7 +15,7 @@ El usuario adjunta `data.json` de FIBA y dice rama, jornada y fecha.
    - Datos raros (entrenador que no corresponde, etc.): repórtalos, no los cambies sin permiso.
 2. Guarda cada archivo válido como `data/<rama>/<id_fiba>.json`. El id viene en el nombre del
    archivo que sube el usuario (p. ej. `2902099data.json` → `2902099`). Si no lo trae, pregúntalo.
-3. Agrega o actualiza la fila en `data/calendario.csv` (id,rama,jornada,fecha AAAA-MM-DD).
+3. Agrega o actualiza la fila en `data/calendario.csv` (id,rama,jornada,fecha AAAA-MM-DD,hora HH:MM,sede).
 4. `python3 -I tools/build.py` y revisa el sitio (que el partido aparezca, sin errores de consola).
 5. Commit en `main` con mensaje en español (p. ej. "Jornada 3: 2 partidos varonil") y push.
 6. Resume al usuario: partidos agregados, cambios en la tabla y cualquier problema.

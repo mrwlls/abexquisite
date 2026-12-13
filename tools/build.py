@@ -1,7 +1,7 @@
 """Genera public/index.html a partir de los data.json de FIBA.
 Uso: python3 -I tools/build.py [rama]   (por defecto: varonil)
 - data/<rama>/<id_fiba>.json : un archivo por partido
-- data/calendario.csv        : id,rama,jornada,fecha (AAAA-MM-DD)
+- data/calendario.csv        : id,rama,jornada,fecha (AAAA-MM-DD),hora (HH:MM),sede
 - data/equipos.csv           : nombre_fiba,nombre,codigo,rama  (unifica nombres y abreviaturas)"""
 import json, sys, os, re, csv, shutil
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -153,7 +153,8 @@ def game(path, gid):
     off = d.get('officials', {})
     refs = [re.sub(r'\s+', ' ', off[k]['name']).strip().title() for k in sorted(off) if k.startswith('referee')]
     cal = CAL.get(gid, {})
-    return {'id': gid, 'jornada': cal.get('jornada', ''), 'fecha': cal.get('fecha', ''), 'teams': teams, 'pbp': pbp, 'ast': links, 'att': d.get('attendance'), 'refs': refs,
+    return {'id': gid, 'jornada': cal.get('jornada', ''), 'fecha': cal.get('fecha', ''),
+            'hora': cal.get('hora', ''), 'sede': cal.get('sede', ''), 'teams': teams, 'pbp': pbp, 'ast': links, 'att': d.get('attendance'), 'refs': refs,
             'ot': nper > 4}
 
 
@@ -161,7 +162,7 @@ games = []
 for f in sorted(os.listdir(src)):
     if f.endswith('.json'):
         games.append(game(os.path.join(src, f), f[:-5]))
-games.sort(key=lambda g: (g['fecha'] or '9999', g['id']))
+games.sort(key=lambda g: (g['fecha'] or '9999', g['hora'] or '', g['id']))
 os.makedirs(os.path.dirname(out), exist_ok=True)
 
 # logos: data/logos/<CODIGO>.png|jpg|webp -> public/logos/
