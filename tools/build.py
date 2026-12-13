@@ -94,6 +94,7 @@ TM_KEYS = {
     'pf': 'tot_sFoulsPersonal', 'paint': 'tot_sPointsInThePaint', 'p2c': 'tot_sPointsSecondChance',
     'fb': 'tot_sPointsFastBreak', 'pto': 'tot_sPointsFromTurnovers', 'bench': 'tot_sBenchPoints',
     'lead': 'tot_sBiggestLead', 'run': 'tot_sBiggestScoringRun',
+    'lchg': 'tot_sLeadChanges', 'ties': 'tot_sTimesScoresLevel', 'tlead': 'tot_sTimeLeading',
 }
 
 
