@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liga ABE Stats · Varonil (prototipo)</title>
+<meta name="claude:search" content="Prototipo de portal de estadísticas de una liga estudiantil de baloncesto, al estilo de los sitios deportivos: marcadores, tabla de posiciones, líderes y equipos. Al abrir un partido se ve el resumen con flujo del marcador, el box score, el play-by-play por cuarto y el mapa de tiro. Encabezado oscuro con acento naranja y tarjetas blancas.">
+<style>
+:root{
+  --bg:#eef0f3; --card:#fff; --ink:#15181d; --ink2:#5b6370; --line:#e1e4e9; --head:#10151f;
+  --head2:#1a2230; --accent:#ff7a1a; --win:#15181d; --lose:#8a919c; --good:#1f9d6b; --bad:#d6453d;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
+
+/* Header */
+header{background:var(--head);color:#fff;position:sticky;top:0;z-index:20}
+.bar{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:22px;padding:0 16px;height:54px}
+.logo{font-weight:900;font-size:20px;letter-spacing:-.5px;white-space:nowrap}
+.logo span{color:var(--accent)}
+nav{display:flex;gap:2px;overflow-x:auto}
+nav a{padding:16px 12px;font-weight:600;font-size:13px;color:#c9d0db;border-bottom:3px solid transparent;white-space:nowrap}
+nav a.on,nav a:hover{color:#fff;border-bottom-color:var(--accent)}
+.rama{margin-left:auto;display:flex;background:var(--head2);border-radius:999px;padding:3px;font-size:12px;font-weight:700}
+.rama span{padding:5px 12px;border-radius:999px;color:#8a95a6}
+.rama span.on{background:var(--accent);color:#fff}
+.rama span.off{cursor:not-allowed}
+
+/* Ticker */
+.ticker{background:var(--head2);border-top:1px solid #263042}
+.ticker .in{max-width:1180px;margin:0 auto;display:flex;gap:1px;overflow-x:auto;padding:0 16px}
+.tk{display:block;min-width:170px;padding:8px 14px;color:#dfe5ee;font-size:12.5px;border-right:1px solid #263042}
+.tk:hover{background:#222c3d}
+.tk .st{font-size:10.5px;font-weight:800;color:#8a95a6;letter-spacing:.4px;margin-bottom:3px}
+.tk .r{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.tk .r.l{color:#8a95a6}
+.tk .r b{font-weight:800}
+
+main{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+.proto{background:#fff6ec;border:1px solid #ffd7b3;color:#8a4a12;border-radius:8px;padding:9px 14px;font-size:12.5px;margin-bottom:18px}
+h1{font-size:24px;margin:0 0 4px;letter-spacing:-.3px}
+h2{font-size:15px;margin:0;font-weight:800;letter-spacing:-.1px}
+.sub{color:var(--ink2);font-size:13px}
+.card{background:var(--card);border-radius:10px;box-shadow:0 1px 2px rgba(16,21,31,.06);border:1px solid var(--line);overflow:hidden}
+.card>.hd{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--line)}
+.card>.bd{padding:14px 16px}
+.more{font-size:12px;font-weight:700;color:#2a6fdb}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.stack{display:grid;gap:18px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+
+/* team badge */
+.tb{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;color:#fff;font-weight:900;font-size:10px;letter-spacing:.2px;flex:none}
+.tb.lg{width:64px;height:64px;font-size:17px}
+.tb.sm{width:22px;height:22px;font-size:8px}
+
+/* game card */
+.gc{display:block;border-bottom:1px solid var(--line);padding:14px 16px}
+.gc:last-child{border-bottom:0}
+.gc:hover{background:#fafbfc}
+.gc .top{display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:var(--ink2);letter-spacing:.4px;margin-bottom:8px}
+.gc .row{display:grid;grid-template-columns:30px 1fr repeat(var(--np),30px) 46px;align-items:center;gap:10px;padding:4px 0}
+.gc .row .nm{font-weight:700;font-size:15px}
+.gc .row .q{color:var(--ink2);text-align:center;font-size:12.5px}
+.gc .row .t{font-weight:900;font-size:20px;text-align:right}
+.gc .row.l .nm,.gc .row.l .t{color:var(--lose)}
+.gc .row.qh{padding:0}
+.gc .row.qh span{font-size:10.5px;color:var(--ink2);text-align:center;font-weight:700}
+.gc .lead{margin-top:8px;font-size:12px;color:var(--ink2)}
+.gc .lead b{color:var(--ink)}
+
+/* tables */
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink2);font-weight:700;text-align:right;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap;background:#fafbfc}
+td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#fafbfc}
+.tcell{display:flex;align-items:center;gap:9px;font-weight:700}
+.scroll{overflow-x:auto}
+td.dim{color:var(--ink2)}
+.pos{color:var(--ink2);width:26px;display:inline-block}
+tr.tot td{font-weight:800;background:#fafbfc}
+td.dnp{color:var(--ink2);text-align:left;font-style:italic}
+.plname{font-weight:600}
+.plname small{color:var(--ink2);font-weight:500;margin-left:5px}
+.starter-sep td{background:#f4f6f8;font-size:11px;font-weight:800;color:var(--ink2);letter-spacing:.4px;text-transform:uppercase;padding:6px 8px}
+
+/* leaders */
+.ld{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.ld:last-child{border-bottom:0}
+.ld .cat{width:42px;font-size:11px;font-weight:800;color:var(--ink2)}
+.ld .who{flex:1;min-width:0}
+.ld .who div{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ld .who small{color:var(--ink2)}
+.ld .v{font-weight:900;font-size:18px}
+
+/* game page */
+.ghead{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px 20px 18px;margin-bottom:16px}
+.gh{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px}
+.gh .side{display:flex;align-items:center;gap:14px}
+.gh .side.r{flex-direction:row-reverse;text-align:right}
+.gh .tn{font-size:20px;font-weight:800;line-height:1.15}
+.gh .tn small{display:block;font-size:12px;color:var(--ink2);font-weight:500}
+.gh .sc{font-size:46px;font-weight:900;letter-spacing:-1px;min-width:70px}
+.gh .side.l .sc,.gh .side.l .tn{color:var(--lose)}
+.gh .mid{text-align:center}
+.gh .mid .fin{font-weight:900;font-size:13px;letter-spacing:.5px}
+.qt{margin:18px auto 0;max-width:460px}
+.qt td,.qt th{text-align:center;padding:6px}
+.qt td:first-child,.qt th:first-child{text-align:left}
+@media (max-width:640px){.gh .sc{font-size:32px;min-width:0}.gh .tn{font-size:15px}.tb.lg{width:44px;height:44px;font-size:12px}.gh .side{gap:8px}}
+
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tabs a{padding:10px 14px;font-weight:700;color:var(--ink2);border-bottom:3px solid transparent;white-space:nowrap}
+.tabs a.on{color:var(--ink);border-bottom-color:var(--accent)}
+
+.cmp{display:grid;gap:12px}
+.cmp .r .lab{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.cmp .r .lab span:nth-child(2){color:var(--ink2);font-size:12px}
+.cmp .r .lab b{font-weight:800}
+.cmp .bars{display:flex;gap:4px;height:7px}
+.cmp .bars div{border-radius:4px}
+
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;font-weight:700;font-size:12.5px;color:var(--ink2)}
+.pill.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2);margin-right:14px}
+
+.pbp td{vertical-align:middle;white-space:normal}
+.pbp td.c{width:58px;color:var(--ink2);font-weight:600}
+.pbp td.lg{width:38px}
+.pbp td.d{text-align:left}
+.pbp td.s{width:86px;font-weight:600;color:var(--ink2)}
+.pbp tr.sc td.d{font-weight:700}
+.pbp tr.sc td.s{color:var(--ink);font-weight:800}
+.pbp tr.sc td.s .hl{color:var(--accent)}
+.pbp tr.ev td{background:#f4f6f8;text-align:center !important;font-size:12px;font-weight:800;color:var(--ink2);letter-spacing:.3px}
+
+.court{width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--ink2);margin-top:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+
+.info{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px}
+.info span:nth-child(odd){color:var(--ink2)}
+.empty{color:var(--ink2);padding:30px;text-align:center}
+.thead{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.rec{display:flex;gap:22px;margin-top:6px}
+.rec div{font-size:12px;color:var(--ink2)}
+.rec b{display:block;font-size:20px;color:var(--ink)}
+.res{font-weight:800}
+.res.w{color:var(--good)} .res.l{color:var(--bad)}
+@media (max-width:640px){
+  .bar{flex-wrap:wrap;height:auto;padding-top:10px;gap:8px 12px}
+  nav{order:3;width:100%;margin:0 -12px}
+  nav a{padding:10px 12px}
+  .gh .tn{display:none}
+  .gh .sc{font-size:36px}
+  main{padding:14px 10px 40px}
+}
+footer{color:var(--ink2);font-size:12px;text-align:center;padding:10px 16px 30px}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="logo" href="#inicio">ABE<span>STATS</span></a>
+    <nav id="nav">
+      <a href="#inicio" data-k="inicio">Inicio</a>
+      <a href="#marcadores" data-k="marcadores">Marcadores</a>
+      <a href="#tabla" data-k="tabla">Tabla</a>
+      <a href="#lideres" data-k="lideres">Líderes</a>
+      <a href="#equipos" data-k="equipos">Equipos</a>
+    </nav>
+    <div class="rama"><span class="on">Varonil</span><span class="off" title="Próximamente">Femenil</span></div>
+  </div>
+  <div class="ticker"><div class="in" id="ticker"></div></div>
+</header>
+<main id="app"></main>
+<footer>Prototipo · Liga ABE Varonil · División I · Temporada 2026-27 · Datos de FIBA LiveStats</footer>
+
+<script>
+const GAMES = /*__DATA__*/null;
+
+const COLORS = {AZT:'#f26b1d', UPM:'#2a5bd7', ACJ:'#0f8f6a'};
+const PALETTE = ['#7a3fd1','#c2304a','#1b8aa6','#b8860b','#4b5563','#d14f9b','#3f7d20'];
+const colorCache = {};
+function col(code){
+  if (COLORS[code]) return COLORS[code];
+  if (!colorCache[code]) colorCache[code] = PALETTE[Object.keys(colorCache).length % PALETTE.length];
+  return colorCache[code];
+}
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const badge = (code, cls='') => `<span class="tb ${cls}" style="background:${col(code)}">${esc(code)}</span>`;
+const title = s => String(s||'').toLowerCase().replace(/(^|[\s.\-'])(\p{L})/gu, (m,a,b)=>a+b.toUpperCase());
+const pct = (m,a) => a ? (100*m/a).toFixed(1) : '–';
+const f1 = x => (Math.round(x*10)/10).toFixed(1);
+const perName = (i, ot) => i < 4 ? `${i+1}C` : (ot && i===4 ? 'TE' : `TE${i-3}`);
+const finalLabel = g => g.ot ? 'FINAL / TE' : 'FINAL';
+const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const fecha = g => { if (!g.fecha) return ''; const [y,m,d] = g.fecha.split('-').map(Number); return `${d} ${MESES[m-1]} ${y}`; };
+const gameLabel = g => [g.jornada ? 'Jornada '+g.jornada : '', fecha(g)].filter(Boolean).join(' · ') || 'Partido '+g.id;
+const winner = g => g.teams[0].score > g.teams[1].score ? 0 : 1;
+
+/* ---------- agregados de liga ---------- */
+function standings(){
+  const t = {};
+  const ensure = (tm) => t[tm.code] ||= {code:tm.code, name:tm.name, pj:0, g:0, p:0, pf:0, pc:0, seq:[]};
+  GAMES.forEach(g => {
+    const w = winner(g);
+    g.teams.forEach((tm,i) => {
+      const s = ensure(tm), o = g.teams[1-i];
+      s.pj++; s.pf += tm.score; s.pc += o.score;
+      if (i===w){s.g++; s.seq.push('G');} else {s.p++; s.seq.push('P');}
+    });
+  });
+  return Object.values(t).map(s => {
+    let n=0; const last=s.seq[s.seq.length-1];
+    for (let i=s.seq.length-1;i>=0 && s.seq[i]===last;i--) n++;
+    return {...s, pctW: s.pj? s.g/s.pj : 0, dif: s.pf-s.pc, racha: last+n};
+  }).sort((a,b)=> b.pctW-a.pctW || b.dif-a.dif);
+}
+function playerTotals(){
+  const P = {};
+  GAMES.forEach(g => g.teams.forEach(tm => tm.pl.forEach(p => {
+    if (!p.min || p.min==='0:00') return;
+    const k = tm.code+'|'+p.fn+' '+p.ln;
+    const r = P[k] ||= {k, code:tm.code, team:tm.name, n:p.n, num:p.num, pos:p.pos, pj:0, secs:0,
+      pts:0,reb:0,ast:0,stl:0,blk:0,tov:0,val:0,fgm:0,fga:0,tpm:0,tpa:0,ftm:0,fta:0};
+    r.pj++; const [m,s] = p.min.split(':').map(Number); r.secs += m*60+s;
+    ['pts','reb','ast','stl','blk','tov','val','fgm','fga','tpm','tpa','ftm','fta'].forEach(x=> r[x]+=p[x]);
+  })));
+  return Object.values(P);
+}
+const CATS = [
+  {k:'pts', l:'PTS', name:'Puntos'}, {k:'reb', l:'REB', name:'Rebotes'}, {k:'ast', l:'AST', name:'Asistencias'},
+  {k:'stl', l:'ROB', name:'Robos'}, {k:'blk', l:'TAP', name:'Tapones'}, {k:'val', l:'VAL', name:'Valoración'},
+];
+
+/* ---------- vistas ---------- */
+const app = document.getElementById('app');
+
+function ticker(){
+  document.getElementById('ticker').innerHTML = GAMES.slice().reverse().map(g => {
+    const w = winner(g);
+    return `<a class="tk" href="#partido-${g.id}"><div class="st">${finalLabel(g)}${g.fecha?' · '+esc(fecha(g)):''}</div>${g.teams.map((t,i)=>
+      `<div class="r ${i===w?'':'l'}"><span>${esc(t.code)}</span><b class="num">${t.score}</b></div>`).join('')}</a>`;
+  }).join('');
+}
+
+function gameCard(g){
+  const w = winner(g), np = g.teams[0].q.length;
+  const top = g.teams.reduce((best,t)=> { t.pl.forEach(p=>{ if(!best || p.pts>best.p.pts) best={p,t}; }); return best; }, null);
+  return `<a class="gc" href="#partido-${g.id}" style="--np:${np}">
+    <div class="top"><span>${finalLabel(g)}</span><span>${esc(gameLabel(g))}</span></div>
+    <div class="row qh"><span></span><span></span>${g.teams[0].q.map((_,i)=>`<span>${perName(i,g.ot)}</span>`).join('')}<span style="text-align:right">T</span></div>
+    ${g.teams.map((t,i)=>`<div class="row ${i===w?'':'l'}">${badge(t.code)}<span class="nm">${esc(t.name)}</span>
+      ${t.q.map(x=>`<span class="q num">${x}</span>`).join('')}<span class="t num">${t.score}</span></div>`).join('')}
+    <div class="lead">Máximo anotador: <b>${esc(top.p.n)}</b> (${esc(top.t.code)}) · ${top.p.pts} pts, ${top.p.reb} reb, ${top.p.ast} ast</div>
+  </a>`;
+}
+
+function standingsTable(compact){
+  const rows = standings();
+  return `<div class="scroll"><table><thead><tr><th>Equipo</th><th>PJ</th><th>G</th><th>P</th><th>%</th>${compact?'':'<th>PF</th><th>PC</th>'}<th>DIF</th>${compact?'':'<th>Racha</th>'}</tr></thead><tbody>
+  ${rows.map((s,i)=>`<tr><td><a class="tcell" href="#equipo-${s.code}"><span class="pos">${i+1}</span>${badge(s.code,'sm')}${esc(compact?s.code:s.name)}</a></td>
+    <td class="num">${s.pj}</td><td class="num">${s.g}</td><td class="num">${s.p}</td><td class="num">${s.pctW.toFixed(3).replace(/^0/,'')}</td>
+    ${compact?'':`<td class="num">${s.pf}</td><td class="num">${s.pc}</td>`}
+    <td class="num" style="color:${s.dif>0?'var(--good)':s.dif<0?'var(--bad)':''}">${s.dif>0?'+':''}${s.dif}</td>${compact?'':`<td>${s.racha}</td>`}</tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+function leadersBox(){
+  const P = playerTotals();
+  return CATS.slice(0,4).concat(CATS[5]).map(c=>{
+    const best = P.slice().sort((a,b)=> b[c.k]/b.pj - a[c.k]/a.pj)[0];
+    return `<div class="ld"><span class="cat">${c.l}</span>${badge(best.code,'sm')}<div class="who"><div>${esc(best.n)}</div><small>${esc(best.team)} · ${best.pj} PJ</small></div><span class="v num">${f1(best[c.k]/best.pj)}</span></div>`;
+  }).join('');
+}
+
+function viewHome(){
+  app.innerHTML = `<div class="proto"><b>Prototipo.</b> Con ${GAMES.length} partidos cargados. Cada <code>data.json</code> de FIBA que se agregue actualiza marcadores, tabla y líderes.</div>
+  <div class="grid">
+    <div class="stack">
+      <div class="card"><div class="hd"><h2>Resultados</h2><a class="more" href="#marcadores">Todos los marcadores</a></div>
+        ${GAMES.slice().reverse().map(gameCard).join('')}</div>
+    </div>
+    <div class="stack">
+      <div class="card"><div class="hd"><h2>Tabla de posiciones</h2><a class="more" href="#tabla">Completa</a></div>${standingsTable(true)}</div>
+      <div class="card"><div class="hd"><h2>Líderes por partido</h2><a class="more" href="#lideres">Ver todos</a></div><div class="bd" style="padding-top:4px;padding-bottom:4px">${leadersBox()}</div></div>
+    </div>
+  </div>`;
+}
+
+function viewScores(){
+  app.innerHTML = `<h1>Marcadores</h1><p class="sub">Varonil · División I</p>
+  <div class="card" style="margin-top:14px">${GAMES.slice().reverse().map(gameCard).join('')}</div>`;
+}
+
+function viewStandings(){
+  app.innerHTML = `<h1>Tabla de posiciones</h1><p class="sub">Varonil · División I · Temporada 2026-27</p>
+  <div class="card" style="margin-top:14px">${standingsTable(false)}</div>
+  <p class="sub" style="margin-top:10px">Orden: % de victorias y después diferencia de puntos. PF = puntos a favor, PC = puntos en contra.</p>`;
+}
+
+function viewLeaders(){
+  const P = playerTotals();
+  app.innerHTML = `<h1>Líderes</h1><p class="sub">Promedio por partido · mínimo 1 partido jugado</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px;margin-top:14px">
+  ${CATS.map(c=>{
+    const top = P.slice().sort((a,b)=> b[c.k]/b.pj - a[c.k]/a.pj).slice(0,8);
+    return `<div class="card"><div class="hd"><h2>${c.name}</h2></div><table><tbody>${top.map((p,i)=>
+      `<tr><td><span class="tcell"><span class="pos">${i+1}</span>${badge(p.code,'sm')}<span>${esc(p.n)} <small class="sub">${esc(p.code)}</small></span></span></td>
+      <td class="dim num">${p.pj} PJ</td><td class="num"><b>${f1(p[c.k]/p.pj)}</b></td></tr>`).join('')}</tbody></table></div>`;
+  }).join('')}</div>`;
+}
+
+function viewTeams(){
+  const rows = standings();
+  app.innerHTML = `<h1>Equipos</h1><p class="sub">Varonil · División I</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:14px">
+  ${rows.map(s=>`<a class="card" href="#equipo-${s.code}"><div class="bd" style="display:flex;align-items:center;gap:14px">${badge(s.code,'lg')}
+   <div><div style="font-weight:800;font-size:16px">${esc(s.name)}</div><div class="sub">${s.g}-${s.p} · ${s.pf} PF · ${s.pc} PC</div></div></div></a>`).join('')}</div>`;
+}
+
+function viewTeam(code){
+  const s = standings().find(x=>x.code===code);
+  if (!s) return app.innerHTML = `<div class="empty">Equipo no encontrado.</div>`;
+  const P = playerTotals().filter(p=>p.code===code).sort((a,b)=>b.pts/b.pj-a.pts/a.pj);
+  const gs = GAMES.filter(g=>g.teams.some(t=>t.code===code)).slice().reverse();
+  app.innerHTML = `<div class="thead">${badge(code,'lg')}<div><h1>${esc(s.name)}</h1>
+   <div class="rec"><div><b class="num">${s.g}-${s.p}</b>Récord</div><div><b class="num">${f1(s.pf/s.pj)}</b>PTS por partido</div><div><b class="num">${f1(s.pc/s.pj)}</b>PTS en contra</div><div><b>${s.racha}</b>Racha</div></div></div></div>
+  <div class="grid">
+   <div class="card"><div class="hd"><h2>Plantel · promedios</h2></div><div class="scroll"><table><thead><tr><th>Jugador</th><th>PJ</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>ROB</th><th>TC%</th><th>3P%</th><th>TL%</th><th>VAL</th></tr></thead><tbody>
+   ${P.map(p=>`<tr><td><span class="plname"><span class="pos">${esc(p.num)}</span>${esc(p.n)}<small>${esc(p.pos)}</small></span></td><td class="num">${p.pj}</td>
+    <td class="num">${f1(p.secs/60/p.pj)}</td><td class="num"><b>${f1(p.pts/p.pj)}</b></td><td class="num">${f1(p.reb/p.pj)}</td><td class="num">${f1(p.ast/p.pj)}</td><td class="num">${f1(p.stl/p.pj)}</td>
+    <td class="num">${pct(p.fgm,p.fga)}</td><td class="num">${pct(p.tpm,p.tpa)}</td><td class="num">${pct(p.ftm,p.fta)}</td><td class="num">${f1(p.val/p.pj)}</td></tr>`).join('')}
+   </tbody></table></div></div>
+   <div class="card"><div class="hd"><h2>Partidos</h2></div><table><tbody>
+   ${gs.map(g=>{const i=g.teams.findIndex(t=>t.code===code), me=g.teams[i], op=g.teams[1-i], w=me.score>op.score;
+     return `<tr><td><a class="tcell" href="#partido-${g.id}">vs ${badge(op.code,'sm')}${esc(op.name)}</a></td><td><a href="#partido-${g.id}"><span class="res ${w?'w':'l'}">${w?'G':'P'}</span> <span class="num">${me.score}-${op.score}</span>${g.ot?' <small class="sub">TE</small>':''}</a></td></tr>`}).join('')}
+   </tbody></table></div>
+  </div>`;
+}
+
+/* ---------- partido ---------- */
+function viewGame(id, tab){
+  const g = GAMES.find(x=>x.id===id);
+  if (!g) return app.innerHTML = `<div class="empty">Partido no encontrado.</div>`;
+  const w = winner(g), [A,B] = g.teams;
+  tab = tab || 'resumen';
+  const side = (t,i,cls) => `<div class="side ${cls} ${i===w?'':'l'}">${badge(t.code,'lg')}<div class="tn"><a href="#equipo-${t.code}">${esc(t.name)}</a><small>${esc(t.coach)}</small></div><div class="sc num">${t.score}</div></div>`;
+  const tabs = [['resumen','Resumen'],['box','Box score'],['pbp','Play-by-play'],['tiros','Mapa de tiro']];
+  app.innerHTML = `<div class="ghead">
+    <div class="gh">${side(A,0,'')}<div class="mid"><div class="fin">${finalLabel(g)}</div><div class="sub">${esc(gameLabel(g))}</div></div>${side(B,1,'r')}</div>
+    <table class="qt"><thead><tr><th></th>${A.q.map((_,i)=>`<th>${perName(i,g.ot)}</th>`).join('')}<th>T</th></tr></thead><tbody>
+    ${g.teams.map((t,i)=>`<tr><td><span class="tcell">${badge(t.code,'sm')}${esc(t.code)}</span></td>${t.q.map(x=>`<td class="num">${x}</td>`).join('')}<td class="num"><b>${t.score}</b></td></tr>`).join('')}
+    </tbody></table></div>
+  <div class="tabs">${tabs.map(([k,l])=>`<a href="#partido-${g.id}-${k}" class="${k===tab?'on':''}">${l}</a>`).join('')}</div>
+  <div id="gbody"></div>`;
+  const body = document.getElementById('gbody');
+  ({resumen:gameSummary, box:gameBox, pbp:gamePbp, tiros:gameShots})[tab](g, body);
+}
+
+function gameSummary(g, el){
+  const [A,B] = g.teams, a=A.tot, b=B.tot;
+  const leaders = ['pts','reb','ast'].map(k=>{
+    const lab = {pts:'Puntos',reb:'Rebotes',ast:'Asistencias'}[k];
+    return `<div style="padding:10px 0 4px;font-size:11px;font-weight:800;color:var(--ink2);letter-spacing:.4px;text-transform:uppercase">${lab}</div>` + g.teams.map(t=>{
+      const p = t.pl.slice().sort((x,y)=>y[k]-x[k] || y.pts-x.pts)[0];
+      return `<div class="ld">${badge(t.code,'sm')}<div class="who"><div>${esc(p.n)}</div><small>${p.pts} pts · ${p.reb} reb · ${p.ast} ast · ${p.fgm}/${p.fga} TC</small></div><span class="v num">${p[k]}</span></div>`;
+    }).join('');
+  }).join('');
+  const rows = [
+    ['Tiros de campo', `${a.fgm}-${a.fga}`, `${b.fgm}-${b.fga}`, a.fgm/a.fga, b.fgm/b.fga, pct(a.fgm,a.fga)+'%', pct(b.fgm,b.fga)+'%'],
+    ['Triples', `${a.tpm}-${a.tpa}`, `${b.tpm}-${b.tpa}`, a.tpm/a.tpa, b.tpm/b.tpa, pct(a.tpm,a.tpa)+'%', pct(b.tpm,b.tpa)+'%'],
+    ['Tiros libres', `${a.ftm}-${a.fta}`, `${b.ftm}-${b.fta}`, a.ftm/a.fta, b.ftm/b.fta, pct(a.ftm,a.fta)+'%', pct(b.ftm,b.fta)+'%'],
+    ['Rebotes', a.reb, b.reb], ['Rebotes ofensivos', a.oreb, b.oreb], ['Asistencias', a.ast, b.ast],
+    ['Robos', a.stl, b.stl], ['Tapones', a.blk, b.blk], ['Pérdidas', a.tov, b.tov], ['Faltas', a.pf, b.pf],
+    ['Puntos en la pintura', a.paint, b.paint], ['Puntos de 2a oportunidad', a.p2c, b.p2c],
+    ['Puntos de contraataque', a.fb, b.fb], ['Puntos tras pérdida', a.pto, b.pto], ['Puntos de la banca', a.bench, b.bench],
+    ['Mayor ventaja', a.lead, b.lead], ['Mayor racha', a.run, b.run],
+  ];
+  const cmp = rows.map(r=>{
+    const va = r[3] ?? r[1], vb = r[4] ?? r[2], tot = (va+vb)||1;
+    const la = r[5] ? `${r[5]} <span class="sub">(${r[1]})</span>` : r[1], lb = r[6] ? `<span class="sub">(${r[2]})</span> ${r[6]}` : r[2];
+    return `<div class="r"><div class="lab"><b class="num">${la}</b><span>${r[0]}</span><b class="num">${lb}</b></div>
+      <div class="bars"><div style="flex:${va/tot};background:${col(A.code)};opacity:${va>=vb?1:.35}"></div><div style="flex:${vb/tot};background:${col(B.code)};opacity:${vb>=va?1:.35}"></div></div></div>`;
+  }).join('');
+  el.innerHTML = `<div class="grid">
+    <div class="stack">
+      <div class="card"><div class="hd"><h2>Flujo del partido</h2><span class="sub">Ventaja en el marcador</span></div><div class="bd">${flowChart(g)}</div></div>
+      <div class="card"><div class="hd"><h2>Estadísticas de equipo</h2><span class="tcell">${badge(A.code,'sm')}<span class="sub">vs</span>${badge(B.code,'sm')}</span></div><div class="bd cmp">${cmp}</div></div>
+    </div>
+    <div class="stack">
+      <div class="card"><div class="hd"><h2>Líderes del partido</h2></div><div class="bd" style="padding-top:4px;padding-bottom:4px">${leaders}</div></div>
+      <div class="card"><div class="hd"><h2>Información</h2></div><div class="bd info">
+        <span>Árbitros</span><span>${g.refs.map(esc).join(', ')||'–'}</span>
+        <span>Asistencia</span><span>${g.att ?? '–'}</span>
+        <span>Entrenadores</span><span>${esc(A.coach)} (${esc(A.code)})<br>${esc(B.coach)} (${esc(B.code)})</span>
+      </div></div>
+    </div></div>`;
+}
+
+function flowChart(g){
+  const total = g.ot ? 2400 + 300*(g.teams[0].q.length-4) : 2400;
+  const pts = [[0,0]];
+  g.pbp.forEach(e=>{ if (e[11]) pts.push([e[10], e[8]-e[9]]); });
+  pts.push([total, g.teams[0].score-g.teams[1].score]);
+  const max = Math.max(5, ...pts.map(p=>Math.abs(p[1])));
+  const W=720, H=190, pad=24, mid=H/2, X = t => pad + (W-2*pad)*t/total, Y = v => mid - (H/2-14)*v/max;
+  let d = `M${X(0)},${Y(0)}`;
+  for (let i=1;i<pts.length;i++){ d += ` H${X(pts[i][0]).toFixed(1)} V${Y(pts[i][1]).toFixed(1)}`; }
+  const [A,B] = g.teams;
+  const seps = []; for (let s=600;s<total;s+= s<2400?600:300) seps.push(s);
+  const labels = []; let s0=0; g.teams[0].q.forEach((_,i)=>{ const len = i<4?600:300; labels.push([s0+len/2, perName(i,g.ot)]); s0+=len; });
+  const yt = Math.max(5, Math.ceil(max/5)*5);
+  return `<svg viewBox="0 0 ${W} ${H+18}" style="width:100%;height:auto">
+    <defs><clipPath id="up"><rect x="0" y="0" width="${W}" height="${mid}"/></clipPath><clipPath id="dn"><rect x="0" y="${mid}" width="${W}" height="${mid}"/></clipPath></defs>
+    ${seps.map(s=>`<line x1="${X(s)}" x2="${X(s)}" y1="6" y2="${H-6}" stroke="#e1e4e9" stroke-dasharray="3 3"/>`).join('')}
+    <line x1="${pad}" x2="${W-pad}" y1="${mid}" y2="${mid}" stroke="#c4c9d1"/>
+    <path d="${d} V${mid} H${X(0)} Z" fill="${col(A.code)}" opacity=".18" clip-path="url(#up)"/>
+    <path d="${d} V${mid} H${X(0)} Z" fill="${col(B.code)}" opacity=".18" clip-path="url(#dn)"/>
+    <path d="${d}" fill="none" stroke="${col(A.code)}" stroke-width="2" clip-path="url(#up)"/>
+    <path d="${d}" fill="none" stroke="${col(B.code)}" stroke-width="2" clip-path="url(#dn)"/>
+    <text x="${pad+4}" y="16" font-size="11" font-weight="700" fill="${col(A.code)}">${esc(A.code)} arriba</text>
+    <text x="${pad+4}" y="${H-6}" font-size="11" font-weight="700" fill="${col(B.code)}">${esc(B.code)} arriba</text>
+    <text x="${W-pad+3}" y="${Y(max)+4}" font-size="10" fill="#8a919c">+${Math.round(max)}</text>
+    <text x="${W-pad+3}" y="${Y(-max)+4}" font-size="10" fill="#8a919c">+${Math.round(max)}</text>
+    ${labels.map(([t,l])=>`<text x="${X(t)}" y="${H+12}" font-size="11" text-anchor="middle" fill="#5b6370" font-weight="700">${l}</text>`).join('')}
+  </svg>`;
+}
+
+function gameBox(g, el){
+  el.innerHTML = g.teams.map(t=>{
+    const played = t.pl.filter(p=>p.min && p.min!=='0:00'), dnp = t.pl.filter(p=>!p.min || p.min==='0:00');
+    const st = played.filter(p=>p.st), bn = played.filter(p=>!p.st);
+    const T = t.tot;
+    const row = p => `<tr><td><span class="plname"><span class="pos">${esc(p.num)}</span>${esc(p.n)}<small>${esc(p.pos)}</small></span></td>
+      <td class="num">${esc(p.min)}</td><td class="num"><b>${p.pts}</b></td><td class="num">${p.fgm}-${p.fga}</td><td class="num">${p.tpm}-${p.tpa}</td><td class="num">${p.ftm}-${p.fta}</td>
+      <td class="num">${p.oreb}</td><td class="num">${p.dreb}</td><td class="num">${p.reb}</td><td class="num">${p.ast}</td><td class="num">${p.stl}</td><td class="num">${p.blk}</td>
+      <td class="num">${p.tov}</td><td class="num">${p.pf}</td><td class="num" style="color:${p.pm>0?'var(--good)':p.pm<0?'var(--bad)':''}">${p.pm>0?'+':''}${p.pm}</td><td class="num">${p.val}</td></tr>`;
+    return `<div class="card" style="margin-bottom:18px"><div class="hd"><span class="tcell">${badge(t.code)}<h2>${esc(t.name)}</h2></span><span class="sub">Entrenador: ${esc(t.coach)}</span></div>
+    <div class="scroll"><table><thead><tr><th>Jugador</th><th>MIN</th><th>PTS</th><th>TC</th><th>3P</th><th>TL</th><th>RO</th><th>RD</th><th>REB</th><th>AST</th><th>ROB</th><th>TAP</th><th>PÉR</th><th>FP</th><th>+/-</th><th>VAL</th></tr></thead><tbody>
+    <tr class="starter-sep"><td colspan="16">Titulares</td></tr>${st.map(row).join('')}
+    <tr class="starter-sep"><td colspan="16">Banca</td></tr>${bn.map(row).join('')}
+    ${dnp.map(p=>`<tr><td><span class="plname"><span class="pos">${esc(p.num)}</span>${esc(p.n)}<small>${esc(p.pos)}</small></span></td><td colspan="15" class="dnp">No jugó</td></tr>`).join('')}
+    <tr class="tot"><td>Totales</td><td></td><td class="num">${t.score}</td><td class="num">${T.fgm}-${T.fga}</td><td class="num">${T.tpm}-${T.tpa}</td><td class="num">${T.ftm}-${T.fta}</td>
+      <td class="num">${T.oreb}</td><td class="num">${T.dreb}</td><td class="num">${T.reb}</td><td class="num">${T.ast}</td><td class="num">${T.stl}</td><td class="num">${T.blk}</td><td class="num">${T.tov}</td><td class="num">${T.pf}</td><td></td><td></td></tr>
+    <tr class="tot"><td></td><td></td><td></td><td class="num dim">${pct(T.fgm,T.fga)}%</td><td class="num dim">${pct(T.tpm,T.tpa)}%</td><td class="num dim">${pct(T.ftm,T.fta)}%</td><td colspan="10"></td></tr>
+    </tbody></table></div></div>`;
+  }).join('') + `<p class="sub">TC = tiros de campo · 3P = triples · TL = tiros libres · RO/RD = rebotes ofensivos/defensivos · ROB = robos · TAP = tapones · PÉR = pérdidas · FP = faltas personales · VAL = valoración</p>`;
+}
+
+const SHOT = {jumpshot:'tiro en suspensión', drivinglayup:'bandeja en penetración', layup:'bandeja', turnaroundjumpshot:'tiro en giro',
+  tipinlayup:'palmeo', tipindunk:'palmeo con clavada', pullupjumpshot:'tiro tras bote', reverselayup:'bandeja reversa', fadeaway:'fadeaway',
+  hookshot:'gancho', stepbackjumpshot:'tiro step-back', floatingjumpshot:'flotadora', eurostep:'bandeja eurostep', dunk:'clavada', alleyoop:'alley-oop'};
+const TOV = {badpass:'mal pase', ballhandling:'manejo de balón', outofbounds:'balón fuera', travel:'pasos', offensive:'falta en ataque',
+  backcourt:'campo atrás', doubledribble:'doble bote', '24sec':'violación de 24 s', '3sec':'violación de 3 s', '5sec':'violación de 5 s', '8sec':'violación de 8 s', other:'otra'};
+const FOUL = {personal:'Falta personal', offensive:'Falta en ataque', technical:'Falta técnica', flagrant:'Falta antideportiva',
+  unsportsmanlike:'Falta antideportiva', benchTechnical:'Técnica al banco', disqualifying:'Falta descalificante'};
+
+function describe(e, g){
+  const [per,gt,tno,pno,player,type,sub,ok] = e;
+  const who = title(player), team = tno ? g.teams[tno-1].name : '';
+  switch(type){
+    case '2pt': case '3pt': return `${who} ${ok?'anota':'falla'} ${type==='3pt'?'triple':'tiro de 2'}${SHOT[sub]?` (${SHOT[sub]})`:''}`;
+    case 'freethrow': return `${who} ${ok?'anota':'falla'} tiro libre ${sub.replace('of',' de ')}`;
+    case 'rebound': return `Rebote ${sub==='offensive'?'ofensivo':'defensivo'} de ${who || team}`;
+    case 'assist': return `Asistencia de ${who}`;
+    case 'steal': return `Robo de ${who}`;
+    case 'block': return `Tapón de ${who}`;
+    case 'turnover': return `Pérdida de ${who || team}${TOV[sub]?` (${TOV[sub]})`:''}`;
+    case 'foul': return `${FOUL[sub]||'Falta'} de ${who || team}`;
+    case 'foulon': return `Falta recibida por ${who}`;
+    case 'substitution': return sub==='in' ? `Entra ${who}` : `Sale ${who}`;
+    case 'timeout': return `Tiempo muerto de ${team}`;
+    case 'jumpball': return sub==='won'?`Salto entre dos: gana ${who}`: sub==='lost'?`Salto entre dos: pierde ${who}`:`Salto entre dos${who?' · '+who:''}`;
+    default: return `${type} ${sub} ${who}`;
+  }
+}
+
+const pbpState = {per:0, scoring:false, subs:false};
+function gamePbp(g, el){
+  const nper = g.teams[0].q.length;
+  const render = () => {
+    const ev = g.pbp.filter(e=> e[0]===pbpState.per+1 && !['game','period'].includes(e[5]) && e[5]!=='foulon'
+      && (pbpState.subs || e[5]!=='substitution') && (!pbpState.scoring || e[11]));
+    const endEv = g.pbp.filter(e=>e[0]===pbpState.per+1).pop();
+    el.innerHTML = `<div class="card"><div class="bd" style="padding-bottom:4px">
+      <div class="pills">${Array.from({length:nper},(_,i)=>`<button class="pill ${i===pbpState.per?'on':''}" data-p="${i}">${i<4?(i+1)+'.º cuarto':perName(i,g.ot)==='TE'?'Tiempo extra':perName(i,g.ot)}</button>`).join('')}</div>
+      <label class="chk"><input type="checkbox" id="fsc" ${pbpState.scoring?'checked':''}> Solo anotaciones</label>
+      <label class="chk"><input type="checkbox" id="fsb" ${pbpState.subs?'checked':''}> Mostrar cambios</label>
+    </div>
+    <table class="pbp"><thead><tr><th>Reloj</th><th></th><th style="text-align:left">Jugada</th><th>${esc(g.teams[0].code)} - ${esc(g.teams[1].code)}</th></tr></thead><tbody>
+    ${ev.length? ev.map(e=>{
+      const t = e[2] ? g.teams[e[2]-1] : null;
+      const hl = e[11] ? (e[2]===1 ? `<span class="hl">${e[8]}</span> - ${e[9]}` : `${e[8]} - <span class="hl">${e[9]}</span>`) : `${e[8]} - ${e[9]}`;
+      return `<tr class="${e[11]?'sc':''}"><td class="c num">${esc(e[1])}</td><td class="lg">${t?badge(t.code,'sm'):''}</td><td class="d">${esc(describe(e,g))}</td><td class="s num">${hl}</td></tr>`;
+    }).join('') : `<tr><td colspan="4" class="empty">Sin jugadas con estos filtros.</td></tr>`}
+    <tr class="ev"><td colspan="4">Fin del ${perName(pbpState.per,g.ot)} · ${esc(g.teams[0].code)} ${endEv[8]} - ${endEv[9]} ${esc(g.teams[1].code)}</td></tr>
+    </tbody></table></div>`;
+    el.querySelectorAll('[data-p]').forEach(b=> b.onclick = ()=>{ pbpState.per=+b.dataset.p; render(); });
+    el.querySelector('#fsc').onchange = e=>{ pbpState.scoring=e.target.checked; render(); };
+    el.querySelector('#fsb').onchange = e=>{ pbpState.subs=e.target.checked; render(); };
+  };
+  if (pbpState.per >= nper) pbpState.per = 0;
+  render();
+}
+
+const shotState = {team:'all', pl:'all'};
+function gameShots(g, el){
+  const render = () => {
+    const teams = shotState.team==='all' ? [0,1] : [+shotState.team];
+    const plOpts = shotState.team==='all' ? [] : g.teams[+shotState.team].pl.filter(p=>p.fga>0);
+    let shots = [];
+    teams.forEach(i => g.teams[i].shots.forEach(s => {
+      if (shotState.pl!=='all' && s[4]!==+shotState.pl) return;
+      // cada equipo se dibuja siempre en su propia canasta: equipo 1 a la izquierda, equipo 2 a la derecha
+      let x = s[0], y = s[1];
+      if ((i===0 && x>50) || (i===1 && x<50)) { x = 100-x; y = 100-y; }
+      shots.push({x:x*2.8, y:y*1.5, made:s[2]===1, three:s[3]==='3', c:col(g.teams[i].code)});
+    }));
+    const made = shots.filter(s=>s.made).length;
+    const m3 = shots.filter(s=>s.three), m2 = shots.filter(s=>!s.three);
+    el.innerHTML = `<div class="card"><div class="hd" style="flex-wrap:wrap;gap:10px">
+      <div class="pills" style="margin:0"><button class="pill ${shotState.team==='all'?'on':''}" data-t="all">Ambos</button>
+      ${g.teams.map((t,i)=>`<button class="pill ${shotState.team===String(i)?'on':''}" data-t="${i}">${esc(t.name)}</button>`).join('')}</div>
+      ${plOpts.length?`<select id="spl"><option value="all">Todos los jugadores</option>${plOpts.map(p=>`<option value="${p.pno}" ${String(p.pno)===shotState.pl?'selected':''}>${esc(p.num)} · ${esc(p.n)} (${p.fgm}/${p.fga})</option>`).join('')}</select>`:''}
+    </div><div class="bd">
+      ${court(shots)}
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-top:6px">${g.teams.map(t=>`<span class="tcell">${badge(t.code,'sm')}Tiros de ${esc(t.name)}</span>`).join('')}</div>
+      <div class="legend"><span><i style="background:#555"></i>Anotado</span><span><i style="border:2px solid #555;background:none;width:9px;height:9px"></i>Fallado</span>
+      <span>Tiros de campo: <b>${made}/${shots.length}</b> (${pct(made,shots.length)}%)</span>
+      <span>2P: <b>${m2.filter(s=>s.made).length}/${m2.length}</b></span><span>3P: <b>${m3.filter(s=>s.made).length}/${m3.length}</b></span></div>
+    </div></div>`;
+    el.querySelectorAll('[data-t]').forEach(b=> b.onclick = ()=>{ shotState.team=b.dataset.t; shotState.pl='all'; render(); });
+    const sel = el.querySelector('#spl'); if (sel) sel.onchange = e=>{ shotState.pl=e.target.value; render(); };
+  };
+  shotState.team='all'; shotState.pl='all';
+  render();
+}
+
+function court(shots){
+  const L = '#c9cfd8';
+  const half = (flip) => {
+    const bx = flip ? 280-15.75 : 15.75, dir = flip ? -1 : 1, base = flip ? 280 : 0;
+    const cx = 15.75 + Math.sqrt(67.5*67.5 - 66*66);
+    const ax = flip ? 280-cx : cx;
+    return `<rect x="${flip?280-58:0}" y="50.5" width="58" height="49" fill="#f3f0ea" stroke="${L}"/>
+      <circle cx="${flip?222:58}" cy="75" r="18" fill="none" stroke="${L}"/>
+      <path d="M${base},9 H${ax} A67.5,67.5 0 0 ${flip?0:1} ${ax},141 H${base}" fill="none" stroke="${L}"/>
+      <path d="M${bx},62.5 A12.5,12.5 0 0 ${flip?0:1} ${bx},87.5" fill="none" stroke="${L}"/>
+      <line x1="${flip?280-12:12}" x2="${flip?280-12:12}" y1="66" y2="84" stroke="#9aa2ad" stroke-width="1.5"/>
+      <circle cx="${bx}" cy="75" r="2.3" fill="none" stroke="${'#e0702a'}" stroke-width="1.2"/>`;
+  };
+  return `<svg class="court" viewBox="-2 -2 284 154">
+    <rect x="0" y="0" width="280" height="150" fill="#fbfaf7" stroke="${L}" stroke-width="1.2"/>
+    <line x1="140" x2="140" y1="0" y2="150" stroke="${L}"/><circle cx="140" cy="75" r="18" fill="none" stroke="${L}"/>
+    ${half(false)}${half(true)}
+    ${shots.map(s=> s.made ? `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="2.6" fill="${s.c}" stroke="#fff" stroke-width=".6"/>`
+      : `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="2.2" fill="#fff" stroke="${s.c}" stroke-width="1.1" opacity=".9"/>`).join('')}
+  </svg>`;
+}
+
+/* ---------- router ---------- */
+function route(){
+  const parts = (location.hash.replace(/^#/,'') || '').split('-');
+  const k = parts[0] || 'inicio';
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on',
+    a.dataset.k===k || (k==='partido' && a.dataset.k==='marcadores') || (k==='equipo' && a.dataset.k==='equipos')));
+  if (k==='partido') viewGame(parts[1], parts[2]);
+  else if (k==='marcadores') viewScores();
+  else if (k==='tabla') viewStandings();
+  else if (k==='lideres') viewLeaders();
+  else if (k==='equipos') viewTeams();
+  else if (k==='equipo') viewTeam(parts[1]);
+  else viewHome();
+  const base = parts.slice(0,2).join('-');
+  if (base !== lastBase) window.scrollTo(0,0);
+  lastBase = base;
+}
+let lastBase = null;
+window.addEventListener('hashchange', route);
+ticker(); route();
+</script>
+</body>
+</html>

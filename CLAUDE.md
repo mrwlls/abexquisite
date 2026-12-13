@@ -1,0 +1,24 @@
+# Instrucciones para Claude: portal Liga ABE (abexquisite)
+
+Responde siempre en español.
+
+Este repo genera un sitio estático privado. Solo `public/` se publica en Cloudflare Pages
+(sin comando de build; directorio de salida `public`), detrás de Cloudflare Access.
+Nunca pongas datos fuera de `public/` en lugares publicados ni quites la protección.
+
+## Agregar partidos (lo que el usuario pide más seguido)
+El usuario adjunta `data.json` de FIBA y dice rama, jornada y fecha.
+1. Copia cada archivo a una carpeta temporal y verifícalo:
+   `python3 -I tools/verify.py <rama> <archivos...>`
+   - Si hay ERROR, no lo agregues: explícale al usuario qué falla.
+   - Avisos (!) como equipo nuevo: pregunta nombre y abreviatura y agrégalo a `data/equipos.csv`.
+   - Datos raros (entrenador que no corresponde, etc.): repórtalos, no los cambies sin permiso.
+2. Guarda cada archivo válido como `data/<rama>/<id_fiba>.json`. El id viene en el nombre del
+   archivo que sube el usuario (p. ej. `2902099data.json` → `2902099`). Si no lo trae, pregúntalo.
+3. Agrega o actualiza la fila en `data/calendario.csv` (id,rama,jornada,fecha AAAA-MM-DD).
+4. `python3 -I tools/build.py` y revisa el sitio (que el partido aparezca, sin errores de consola).
+5. Commit en `main` con mensaje en español (p. ej. "Jornada 3: 2 partidos varonil") y push.
+6. Resume al usuario: partidos agregados, cambios en la tabla y cualquier problema.
+
+## Correcciones de diseño
+Se editan en `tools/template.html` (la página) o `tools/build.py` (los datos). Después: build, revisar, commit, push.
