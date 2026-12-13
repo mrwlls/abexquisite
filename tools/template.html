@@ -57,6 +57,7 @@ h2{font-size:15px;margin:0;font-weight:800;letter-spacing:-.1px}
 .tb{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;color:#fff;font-weight:900;font-size:10px;letter-spacing:.2px;flex:none}
 .tb.lg{width:64px;height:64px;font-size:17px}
 .tb.sm{width:22px;height:22px;font-size:8px}
+.tb.logo{object-fit:cover;border-radius:22%}
 
 /* game card */
 .gc{display:block;border-bottom:1px solid var(--line);padding:14px 16px}
@@ -187,7 +188,8 @@ footer{color:var(--ink2);font-size:12px;text-align:center;padding:10px 16px 30px
 <script>
 const GAMES = /*__DATA__*/null;
 
-const COLORS = {AZT:'#f26b1d', UPM:'#2a5bd7', ACJ:'#0f8f6a'};
+const LOGOS = /*__LOGOS__*/{};
+const COLORS = {AZT:'#144734', UPM:'#2a5bd7', ACJ:'#7a3fd1'};
 const PALETTE = ['#7a3fd1','#c2304a','#1b8aa6','#b8860b','#4b5563','#d14f9b','#3f7d20'];
 const colorCache = {};
 function col(code){
@@ -196,7 +198,9 @@ function col(code){
   return colorCache[code];
 }
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const badge = (code, cls='') => `<span class="tb ${cls}" style="background:${col(code)}">${esc(code)}</span>`;
+const badge = (code, cls='') => LOGOS[code]
+  ? `<img class="tb logo ${cls}" src="${esc(LOGOS[code])}" alt="${esc(code)}" style="background:${col(code)}">`
+  : `<span class="tb ${cls}" style="background:${col(code)}">${esc(code)}</span>`;
 const title = s => String(s||'').toLowerCase().replace(/(^|[\s.\-'])(\p{L})/gu, (m,a,b)=>a+b.toUpperCase());
 const pct = (m,a) => a ? (100*m/a).toFixed(1) : '–';
 const f1 = x => (Math.round(x*10)/10).toFixed(1);

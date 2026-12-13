@@ -3,7 +3,7 @@ Uso: python3 -I tools/build.py [rama]   (por defecto: varonil)
 - data/<rama>/<id_fiba>.json : un archivo por partido
 - data/calendario.csv        : id,rama,jornada,fecha (AAAA-MM-DD)
 - data/equipos.csv           : nombre_fiba,nombre,codigo,rama  (unifica nombres y abreviaturas)"""
-import json, sys, os, re, csv
+import json, sys, os, re, csv, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 rama = sys.argv[1] if len(sys.argv) > 1 else 'varonil'
@@ -95,7 +95,19 @@ for f in sorted(os.listdir(src)):
 games.sort(key=lambda g: (g['fecha'] or '9999', g['id']))
 os.makedirs(os.path.dirname(out), exist_ok=True)
 
+# logos: data/logos/<CODIGO>.png|jpg|webp -> public/logos/
+logos = {}
+ldir = os.path.join(ROOT, 'data', 'logos')
+odir = os.path.join(ROOT, 'public', 'logos')
+if os.path.isdir(ldir):
+    os.makedirs(odir, exist_ok=True)
+    for f in sorted(os.listdir(ldir)):
+        code, ext = os.path.splitext(f)
+        if ext.lower() in ('.png', '.jpg', '.jpeg', '.webp', '.svg'):
+            shutil.copyfile(os.path.join(ldir, f), os.path.join(odir, f))
+            logos[code.upper()] = 'logos/' + f
 html = open(tpl, encoding='utf-8').read().replace('/*__DATA__*/null', json.dumps(games, ensure_ascii=False, separators=(',', ':')))
+html = html.replace('/*__LOGOS__*/{}', json.dumps(logos))
 open(out, 'w', encoding='utf-8').write(html)
 print('partidos:', [(g['id'], g['jornada'], g['fecha'], g['teams'][0]['code'], g['teams'][0]['score'], g['teams'][1]['code'], g['teams'][1]['score']) for g in games])
 print('bytes:', len(html))
