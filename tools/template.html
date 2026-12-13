@@ -1232,9 +1232,8 @@ function viewCoaches(){
 }
 
 function cPartidos(S, el){
-  const mine = g => g.teams.some(t=>t.code===OWNC());
-  const gs = GAMES.slice().reverse().sort((a,b)=> mine(b)-mine(a));
-  el.innerHTML = `<p class="sub">Análisis de cada partido: rotación, quintetos, con/sin jugador, eficiencia, momentos clave y tiempos muertos.</p>
+  const gs = GAMES.filter(g=>g.teams.some(t=>t.code===OWNC())).reverse();
+  el.innerHTML = `<p class="sub">Análisis de cada partido de UDLAP: rotación, quintetos, con/sin jugador, eficiencia, momentos clave y tiempos muertos.</p>
     <div class="feed" style="max-width:760px">${gs.map(g=>gameCard(g).replace(`href="#partido-${g.id}"`, `href="#partido-${g.id}-coaches"`)).join('')}</div>`;
 }
 
