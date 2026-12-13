@@ -255,6 +255,17 @@ a.rrow:hover .who div{color:var(--accent)}
 .staff{display:grid;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px;font-weight:600}
 .staff span{color:var(--ink2);font-weight:600;margin-right:8px}
 
+.streaks{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.streaks .sh{font-size:12px;font-weight:800;color:var(--ink2);margin-bottom:4px}
+.pstreak{display:flex;align-items:center;gap:12px;padding:9px 0}
+.pstreak+.pstreak{border-top:1px solid var(--line)}
+.pstreak .who{flex:1;min-width:0}
+.pstreak .who div{font-weight:600;color:#d4d4d8}
+.pstreak .who b{color:var(--ink);font-weight:800}
+.pstreak .who small{color:var(--ink2)}
+.pstreak .v{font-weight:900;font-size:20px}
+.pstreak .v small{font-size:11px;color:var(--ink2);font-weight:700}
+.pstreak:hover .who b{color:var(--accent)}
 /* rachas */
 .run{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .run:first-child{border-top:0}
@@ -505,6 +516,30 @@ function viewGame(id, tab){
   ({resumen:gameSummary, box:gameBox, pbp:gamePbp, tiros:gameShots})[tab](g, body);
 }
 
+/* mayor cantidad de puntos seguidos de su equipo anotados por un mismo jugador */
+function playerStreaks(g){
+  const best = [null, null], cur = [null, null];
+  let p1 = 0, p2 = 0;
+  g.pbp.forEach(e=>{ if (!e[11]) return;
+    const d1 = e[8]-p1, d2 = e[9]-p2; const before = [p1,p2]; p1 = e[8]; p2 = e[9];
+    if (d1<=0 && d2<=0) return;
+    const ti = d1>0 ? 0 : 1, pts = d1>0 ? d1 : d2, pno = e[3];
+    const c = cur[ti];
+    if (c && c.pno===pno) { c.pts += pts; c.to = e; }
+    else cur[ti] = {pno, pts, from:e, to:e, b:before};
+    const k = cur[ti]; if (!best[ti] || k.pts > best[ti].pts) best[ti] = {...k};
+  });
+  return best;
+}
+function streakRows(g){
+  return playerStreaks(g).map((b,ti)=>{ if (!b || b.pts<4) return '';
+    const t = g.teams[ti], p = t.pl.find(q=>q.pno===b.pno); if (!p) return '';
+    return `<a class="pstreak" href="${playerHref(g,ti,p)}">${faceOr(t.code,p.num)}
+      <div class="who"><div><b>${esc(p.n)}</b> anotó <b class="num">${b.pts}</b> puntos seguidos de ${esc(t.name)}</div>
+      <small>${perName(b.from[0]-1,g.ot)} ${esc(b.from[1])} → ${perName(b.to[0]-1,g.ot)} ${esc(b.to[1])} · de ${b.b[0]}-${b.b[1]} a ${b.to[8]}-${b.to[9]}</small></div>
+      <span class="v num">${b.pts}<small> pts</small></span></a>`; }).join('');
+}
+
 /* ---------- rachas ---------- */
 /* Una racha: tramo de máximo 6 minutos de juego que empieza y termina con canasta del mismo equipo,
    en el que ese equipo anota 8+ puntos, al menos 6 más que el rival, y el rival como mucho la mitad. */
@@ -573,7 +608,7 @@ function gameSummary(g, el){
   }).join('');
   el.innerHTML = `<div class="grid">
     <div class="stack">
-      <div class="card"><div class="hd"><h2>Flujo del partido</h2><span class="sub">Ventaja en el marcador</span></div><div class="bd">${flowChart(g)}</div></div>
+      <div class="card"><div class="hd"><h2>Flujo del partido</h2><span class="sub">Ventaja en el marcador</span></div><div class="bd">${flowChart(g)}${(()=>{ const r = streakRows(g); return r ? `<div class="streaks"><div class="sh">🔥 Más puntos seguidos de un jugador</div>${r}</div>` : ''; })()}</div></div>
       <div class="card"><div class="hd"><h2>Estadísticas de equipo</h2><span class="tcell">${badge(A.code,'sm')}<span class="sub">vs</span>${badge(B.code,'sm')}</span></div><div class="bd cmp">${cmp}</div></div>
     </div>
     <div class="stack">
