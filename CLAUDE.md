@@ -39,5 +39,12 @@ Rachas 🔥 (función `runs` en la plantilla): tramo de máx. 6 min de juego, 8+
 Las estadísticas por cuarto salen de `tools/playerstats.py`; el build avisa ("aviso ...") si no
 cuadran con el box score de FIBA. Si aparece un aviso, revísalo antes de publicar.
 
+## Apartado de coaches (cifrado)
+`tools/coachstats.py` calcula quintetos, rotación, con/sin jugador, momentos clave, tiempos muertos y
+eficiencia. El build los cifra (AES-256-GCM, clave PBKDF2 de la contraseña en `data/secretos/coaches.txt`
+con la sal de `coaches_salt.txt`) y la página los descifra en el navegador. Nunca escribas la contraseña
+en `public/` ni en mensajes de commit. Para cambiarla: reemplaza `coaches.txt` (y la sal, para invalidar
+los dispositivos recordados), build, push.
+
 ## Correcciones de diseño
 Se editan en `tools/template.html` (la página) o `tools/build.py` (los datos). Después: build, revisar, commit, push.

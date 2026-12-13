@@ -242,6 +242,34 @@ footer b{color:var(--ink2)}
 a.plname:hover,a.ld:hover .who div{color:var(--accent)}
 @media (max-width:720px){.sgrid{grid-template-columns:repeat(6,minmax(0,1fr))}.sgrid .st b{font-size:18px}.pname{font-size:24px}.pbig b{font-size:28px}.pnum.lg{width:60px;height:60px;font-size:22px}}
 
+/* coaches */
+.lockbox{max-width:380px;margin:10px auto;background:var(--card);border-radius:var(--r);padding:28px 24px;text-align:center}
+.lockbox .lk{font-size:34px}
+.lockbox h2{font-size:22px;margin:6px 0 4px}
+.lockbox form{display:grid;gap:12px;margin-top:16px}
+.lockbox input[type=password]{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink)}
+.lockbox input[type=password]:focus{outline:2px solid var(--accent);outline-offset:1px}
+.lockbox .chk{justify-content:center;margin:0}
+.lockbox button{padding:12px;font-size:15px}
+.lkerr{color:var(--bad);font-weight:700;font-size:13px;min-height:18px}
+.coachbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.up{color:var(--good)!important} .dn{color:var(--bad)!important}
+.ld .v,.season b{white-space:nowrap}
+.lu{display:flex;gap:6px}
+.lu span{display:flex;flex-direction:column;align-items:center;gap:2px;width:48px}
+.lu small{font-size:10px;color:var(--ink2);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rot{display:grid;gap:6px}
+.rr{display:grid;grid-template-columns:130px 1fr 48px;align-items:center;gap:10px}
+.rn{display:flex;align-items:center;gap:7px;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden}
+.rt{position:relative;height:22px;background:var(--card2);border-radius:6px}
+.rt i{position:absolute;top:0;bottom:0;width:1px;background:#33333a}
+.rt b{position:absolute;top:4px;bottom:4px;border-radius:4px;opacity:.9}
+.rt em{position:absolute;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:var(--bad);color:#fff;font-style:normal;font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--card)}
+.rm{font-size:12px;color:var(--ink2);text-align:right;font-weight:700}
+.rax .rt{background:none;height:16px}
+.rax small{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--ink3);font-weight:800}
+.navcoach svg{display:inline-block!important;width:15px;height:15px;vertical-align:-2px;margin-right:4px}
+@media (max-width:720px){.lu{gap:1px}.lu span{width:38px}.lu .pnum.sm{width:24px;height:24px}.rr{grid-template-columns:92px 1fr 38px}.rn span{font-size:11.5px}.navcoach svg{width:22px;height:22px;margin:0}}
 /* plantel */
 .roster{display:grid;gap:2px;padding-top:2px}
 .rrow{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
@@ -323,6 +351,7 @@ a.rrow:hover .who div{color:var(--accent)}
       <a href="#tabla" data-k="tabla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="4" cy="6" r=".5"/></svg>Tabla</a>
       <a href="#lideres" data-k="lideres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Líderes</a>
       <a href="#equipos" data-k="equipos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg>Equipos</a>
+      <a href="#coaches" data-k="coaches" class="navcoach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Coaches</a>
     </nav>
     <div class="rama"><span class="on">Varonil</span><span class="off" title="Próximamente">Femenil</span></div>
   </div>
@@ -337,6 +366,8 @@ const GAMES = [{"id":"2902099","jornada":"","fecha":"2026-12-05","hora":"","sede
 const LOGOS = {"AZT": "logos/AZT.png"};
 const ROSTERS = {"AZT": {"players": [{"num": "0", "full": "Jairo Adriel Talavera Montalvo", "name": "Jairo Talavera", "pos": "Movedor", "alt": "180", "peso": "78", "edad": 18}, {"num": "2", "full": "Misael Palafox Silva", "name": "Misael Palafox", "pos": "Guardia", "alt": "186", "peso": "68", "edad": 20}, {"num": "6", "full": "Álvaro Alejandro Colorado Cruz", "name": "Álvaro Colorado", "pos": "Movedor", "alt": "182", "peso": "87", "edad": 19}, {"num": "7", "full": "Dylan Aguilera Castorena", "name": "Dylan Aguilera", "pos": "Delantero pequeño", "alt": "190", "peso": "100", "edad": 19}, {"num": "9", "full": "Marco Ramirez Torres", "name": "Marco Ramirez", "pos": "Guardia", "alt": "187", "peso": "81", "edad": 18}, {"num": "10", "full": "Ángel Uriel Escarcega Alfaro", "name": "Ángel Escarcega", "pos": "Movedor", "alt": "180", "peso": "76", "edad": 19}, {"num": "14", "full": "Cristopher Alejandro Benitez Garcia", "name": "Cristopher Benitez", "pos": "Delantero pequeño", "alt": "194", "peso": "101", "edad": 19}, {"num": "15", "full": "Alfonso Vélez Zepeda", "name": "Alfonso Vélez", "pos": "Delantero pequeño", "alt": "195", "peso": "94", "edad": 20}, {"num": "16", "full": "Juan Carlos Camarena Rodriguez", "name": "Juan Camarena", "pos": "Guardia", "alt": "184", "peso": "80", "edad": 19}, {"num": "18", "full": "Fernando Duarte Rodríguez", "name": "Fernando Duarte", "pos": "Delantero", "alt": "185", "peso": "74", "edad": 19}, {"num": "21", "full": "Talel Agustín González Soto", "name": "Talel González", "pos": "Centro", "alt": "198", "peso": "108", "edad": 21}, {"num": "22", "full": "Jose Paul Gomez Medina", "name": "Jose Gomez", "pos": "Centro", "alt": "203", "peso": "98", "edad": 19}, {"num": "23", "full": "Rodrigo Rodríguez Ponce", "name": "Rodrigo Rodríguez", "pos": "Delantero", "alt": "205", "peso": "97", "edad": 22}, {"num": "45", "full": "Johan Galeana de los Santos", "name": "Johan Galeana", "pos": "Guardia tirador", "alt": "188", "peso": "80", "edad": 21}], "staff": [{"rol": "Entrenadora", "nombre": "Angelica Garcia Mancio"}, {"rol": "Médico", "nombre": "Jose Enrique Soto Herrera"}]}};
 const FOTOS = {"AZT": {"0": "fotos/AZT/0.jpg", "10": "fotos/AZT/10.jpg", "14": "fotos/AZT/14.jpg", "15": "fotos/AZT/15.jpg", "16": "fotos/AZT/16.jpg", "18": "fotos/AZT/18.jpg", "2": "fotos/AZT/2.jpg", "21": "fotos/AZT/21.jpg", "22": "fotos/AZT/22.jpg", "23": "fotos/AZT/23.jpg", "45": "fotos/AZT/45.jpg", "6": "fotos/AZT/6.jpg", "7": "fotos/AZT/7.jpg", "9": "fotos/AZT/9.jpg"}};
+const COACH_BLOB = {"s": "77wFBhFC0aTQEvjTgc4plg==", "i": "lyJI2JrK3NoC+iqz", "c": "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", "n": 310000};
+let COACH = null;
 const COLORS = {AZT:'#1fa36a', UPM:'#3b82f6', ACJ:'#8b5cf6'};
 const PALETTE = ['#7a3fd1','#c2304a','#1b8aa6','#b8860b','#4b5563','#d14f9b','#3f7d20'];
 const colorCache = {};
@@ -522,7 +553,7 @@ function viewGame(id, tab){
   if (!g) return app.innerHTML = `<div class="empty">Partido no encontrado.</div>`;
   const w = winner(g), [A,B] = g.teams;
   tab = tab || 'resumen';
-  const tabs = [['resumen','Resumen'],['box','Box score'],['pbp','Play-by-play'],['tiros','Mapa de tiro']];
+  const tabs = [['resumen','Resumen'],['box','Box score'],['pbp','Play-by-play'],['tiros','Mapa de tiro'],['coaches', COACH?'Coaches':'Coaches 🔒']];
   app.innerHTML = `<div class="ghead">
     <div class="meta"><span class="fin">${finalLabel(g)}</span>${g.jornada?`<span>Jornada ${esc(g.jornada)}</span>`:(g.fecha?'':`<span>Partido ${esc(g.id)}</span>`)}</div>
     ${(g.fecha||g.sede)?`<div class="meta2">${g.fecha?`<span>${esc(fechaHora(g))}</span>`:''}${g.sede?`<span>${pinIco} ${esc(g.sede)}</span>`:''}</div>`:''}
@@ -533,7 +564,7 @@ function viewGame(id, tab){
   <div class="tabs">${tabs.map(([k,l])=>`<a href="#partido-${g.id}-${k}" class="${k===tab?'on':''}">${l}</a>`).join('')}</div>
   <div id="gbody"></div>`;
   const body = document.getElementById('gbody');
-  ({resumen:gameSummary, box:gameBox, pbp:gamePbp, tiros:gameShots})[tab](g, body);
+  ({resumen:gameSummary, box:gameBox, pbp:gamePbp, tiros:gameShots, coaches:gameCoach})[tab](g, body);
 }
 
 /* mayor ventaja, cambios de líder, empates y tiempo al frente */
@@ -1064,6 +1095,142 @@ function viewPlayer(gid, ti, pno){
   render();
 }
 
+
+/* ---------- apartado de coaches (cifrado) ---------- */
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64e = a => btoa(String.fromCharCode(...new Uint8Array(a)));
+const CKEY = 'exq-coach-key';
+async function decryptWith(key){
+  const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64d(COACH_BLOB.i)}, key, b64d(COACH_BLOB.c));
+  COACH = JSON.parse(new TextDecoder().decode(pt));
+}
+async function coachUnlock(pw, remember){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:b64d(COACH_BLOB.s), iterations:COACH_BLOB.n, hash:'SHA-256'},
+    base, {name:'AES-GCM', length:256}, true, ['decrypt']);
+  await decryptWith(key);
+  try { const raw = b64e(await crypto.subtle.exportKey('raw', key));
+    sessionStorage.setItem(CKEY, raw); if (remember) localStorage.setItem(CKEY, raw); } catch(e) {}
+}
+async function coachAuto(){
+  if (!COACH_BLOB) return;
+  let raw = null; try { raw = sessionStorage.getItem(CKEY) || localStorage.getItem(CKEY); } catch(e) {}
+  if (!raw) return;
+  try { await decryptWith(await crypto.subtle.importKey('raw', b64d(raw), 'AES-GCM', false, ['decrypt'])); }
+  catch(e) { try { sessionStorage.removeItem(CKEY); localStorage.removeItem(CKEY); } catch(_) {} }
+}
+function coachLock(){ COACH = null; try { sessionStorage.removeItem(CKEY); localStorage.removeItem(CKEY); } catch(e) {} route(); }
+function lockBox(el){
+  if (!COACH_BLOB){ el.innerHTML = `<div class="card"><div class="bd empty">El apartado de coaches no está configurado.</div></div>`; return; }
+  el.innerHTML = `<div class="lockbox"><div class="lk">🔒</div><h2>Solo coaches</h2><p class="sub">Escribe la contraseña del cuerpo técnico.</p>
+    <form id="lkf"><input id="lkp" type="password" autocomplete="current-password" placeholder="Contraseña" required>
+    <label class="chk"><input type="checkbox" id="lkr"> Recordar en este dispositivo</label>
+    <button class="pill on" type="submit">Entrar</button><div class="lkerr" id="lke"></div></form></div>`;
+  const f = el.querySelector('#lkf');
+  f.onsubmit = async ev => { ev.preventDefault(); const btn = f.querySelector('button'); btn.textContent = 'Abriendo…'; btn.disabled = true;
+    try { await coachUnlock(el.querySelector('#lkp').value, el.querySelector('#lkr').checked); route(); }
+    catch(e){ el.querySelector('#lke').textContent = 'Contraseña incorrecta.'; btn.textContent = 'Entrar'; btn.disabled = false; } };
+  setTimeout(()=>{ const i = el.querySelector('#lkp'); if (i) i.focus(); }, 50);
+}
+function viewCoaches(){
+  if (!COACH){ app.innerHTML = `<h1>Coaches</h1><div id="lkwrap" style="margin-top:16px"></div>`; lockBox(document.getElementById('lkwrap')); return; }
+  const mine = g => g.teams.some(t=>t.code==='AZT');
+  const gs = GAMES.slice().reverse().sort((a,b)=> mine(b)-mine(a));
+  app.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:end;gap:10px"><div><h1>Coaches</h1><div class="sub">Análisis por partido: eficiencia, quintetos, rotación, con/sin jugador, momentos clave y tiempos muertos.</div></div>
+    <button class="more" id="lout">Cerrar sesión</button></div>
+    <div class="feed" style="margin-top:16px;max-width:760px">${gs.map(g=>gameCard(g).replace(`href="#partido-${g.id}"`, `href="#partido-${g.id}-coaches"`)).join('')}</div>`;
+  document.getElementById('lout').onclick = coachLock;
+}
+
+const coachState = {team:null};
+function gameCoach(g, el){
+  if (!COACH){ lockBox(el); return; }
+  const C = COACH[g.id]; if (!C){ el.innerHTML = `<div class="card"><div class="bd empty">Sin datos de coaches para este partido.</div></div>`; return; }
+  if (coachState.team===null || coachState.gid!==g.id){ coachState.gid = g.id; const a = g.teams.findIndex(t=>t.code==='AZT'); coachState.team = a>=0 ? a : 0; }
+  const ti = coachState.team, t = g.teams[ti], T = C.teams[ti];
+  const P = pno => t.pl.find(q=>q.pno===+pno) || {n:'#'+pno, num:'', ln:''};
+  const sgn = v => (v>0?'+':'')+v, cls = v => v>0?'up':v<0?'dn':'';
+
+  /* eficiencia y cuatro factores */
+  const E = C.eff, poss = (E[0].poss+E[1].poss)/2, pace = poss*2400/C.total;
+  const f = i => { const e = E[i]; return {ortg:e.pts/poss*100, efg:e.fga?(e.fgm+0.5*e.tpm)/e.fga*100:0, tov:e.tov/e.poss*100,
+    orb:(e.oreb+e.odreb)?e.oreb/(e.oreb+e.odreb)*100:0, ftr:e.fga?e.ftm/e.fga*100:0}; };
+  const F = [f(0), f(1)];
+  const bar = (lab, a, b, fmt, lowerBetter) => { const tot = (a+b)||1, wa = lowerBetter ? b<a : a<b;
+    return `<div class="r"><div class="lab"><b class="num">${fmt(a)}</b><span>${lab}</span><b class="num">${fmt(b)}</b></div>
+      <div class="bars"><div style="flex:${a/tot};background:${col(g.teams[0].code)};opacity:${(lowerBetter?a<=b:a>=b)?1:.35}"></div><div style="flex:${b/tot};background:${col(g.teams[1].code)};opacity:${(lowerBetter?b<=a:b>=a)?1:.35}"></div></div></div>`; };
+  const p1 = x => x.toFixed(1);
+  const effCard = `<div class="card"><div class="hd"><h2>Eficiencia</h2><span class="tcell">${badge(g.teams[0].code,'sm')}<span class="sub">vs</span>${badge(g.teams[1].code,'sm')}</span></div><div class="bd">
+    <div class="season" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px">
+      <div><b class="num">${poss.toFixed(1)}</b><span>Posesiones</span></div><div><b class="num">${pace.toFixed(1)}</b><span>Ritmo (pos/40)</span></div>
+      <div><b class="num ${cls(F[ti].ortg-F[1-ti].ortg)}">${sgn(+(F[ti].ortg-F[1-ti].ortg).toFixed(1))}</b><span>Net ${esc(t.code)} /100 pos</span></div></div>
+    <div class="cmp">${bar('Puntos por 100 posesiones', F[0].ortg, F[1].ortg, p1)}${bar('eFG% (tiro efectivo)', F[0].efg, F[1].efg, x=>p1(x)+'%')}
+      ${bar('Pérdidas por 100 posesiones', F[0].tov, F[1].tov, p1, true)}${bar('Rebote ofensivo %', F[0].orb, F[1].orb, x=>p1(x)+'%')}
+      ${bar('Tiros libres anotados por tiro de campo', F[0].ftr, F[1].ftr, x=>p1(x)+'%')}</div>
+    <p class="sub" style="margin:12px 0 0;font-size:12px">Los "cuatro factores": tiro efectivo, pérdidas, rebote ofensivo y tiros libres. En pérdidas, menos es mejor.</p></div></div>`;
+
+  /* quintetos */
+  const LU = T.lineups.slice(0, 12);
+  const luCard = `<div class="card"><div class="hd"><h2>Quintetos</h2><span class="sub">${T.lineups.length} usados</span></div>
+    <div class="scroll"><table><thead><tr><th>Quinteto</th><th>MIN</th><th>PF</th><th>PC</th><th>+/-</th></tr></thead><tbody>
+    ${LU.map(([ps,sec,pf,pa])=>`<tr><td><div class="lu">${ps.map(p=>`<span title="${esc(P(p).n)}">${numBadge(t.code,P(p).num,'sm')}<small>${esc(P(p).ln||P(p).n)}</small></span>`).join('')}</div></td>
+      <td class="num">${mmss(sec)}</td><td class="num">${pf}</td><td class="num">${pa}</td><td class="num ${cls(pf-pa)}" style="font-weight:800">${sgn(pf-pa)}</td></tr>`).join('')}
+    </tbody></table></div></div>`;
+
+  /* rotación */
+  const played = t.pl.filter(q=>T.stints[q.pno]);
+  const per = g.teams[0].q.length, seps = []; for (let s0=600;s0<C.total;s0+= s0<2400?600:300) seps.push(s0);
+  const pctX = x => (x/C.total*100).toFixed(2)+'%';
+  const rotCard = `<div class="card"><div class="hd"><h2>Rotación</h2><span class="sub">● = falta personal</span></div><div class="bd">
+    <div class="rot">${played.map(q=>`<div class="rr"><a class="rn" href="${playerHref(g,ti,q)}">${numBadge(t.code,q.num,'sm')}<span>${esc(q.ln||q.n)}</span></a>
+      <div class="rt">${seps.map(x=>`<i style="left:${pctX(x)}"></i>`).join('')}
+        ${T.stints[q.pno].map(([a,b])=>`<b style="left:${pctX(a)};width:${pctX(b-a)};background:${col(t.code)}"></b>`).join('')}
+        ${(T.fouls[q.pno]||[]).map((x,k)=>`<em style="left:${pctX(x)}" title="Falta ${k+1}">${k+1}</em>`).join('')}</div>
+      <span class="rm num">${esc(q.min)}</span></div>`).join('')}
+      <div class="rr rax"><span></span><div class="rt">${Array.from({length:per},(_,i)=>{ const a = i<4?i*600:2400+(i-4)*300, len = i<4?600:300; return `<small style="left:${pctX(a+len/2)}">${perName(i,g.ot)}</small>`; }).join('')}</div><span></span></div>
+    </div></div></div>`;
+
+  /* con / sin jugador */
+  const tot = Object.values(T.lineups).reduce((a,l)=>[a[0]+l[2], a[1]+l[3]],[0,0]);
+  const onoffRows = Object.entries(T.onoff).filter(([,v])=>v[0]>0).map(([p,[sec,pf,pa]])=>{
+    const on = pf-pa, off = (tot[0]-pf)-(tot[1]-pa), offsec = C.total-sec;
+    const on40 = on/sec*2400, off40 = offsec>60 ? off/offsec*2400 : null;
+    return {q:P(p), sec, on, off, on40, off40, diff: off40===null ? null : on40-off40};
+  }).sort((a,b)=> b.sec-a.sec);
+  const ooCard = `<div class="card"><div class="hd"><h2>Con y sin jugador</h2><span class="sub">+/- del equipo</span></div>
+    <div class="scroll"><table><thead><tr><th>Jugador</th><th>MIN</th><th>En cancha</th><th>En banca</th><th>Con /40</th><th>Sin /40</th><th>Impacto</th></tr></thead><tbody>
+    ${onoffRows.map(r=>`<tr><td><a class="plname" href="${playerHref(g,ti,r.q)}"><span class="pos">${esc(r.q.num)}</span>${esc(r.q.n)}</a></td><td class="num">${mmss(r.sec)}</td>
+      <td class="num ${cls(r.on)}">${sgn(r.on)}</td><td class="num ${cls(r.off)}">${sgn(r.off)}</td><td class="num">${sgn(+r.on40.toFixed(1))}</td>
+      <td class="num">${r.off40===null?'–':sgn(+r.off40.toFixed(1))}</td><td class="num ${cls(r.diff)}" style="font-weight:800">${r.diff===null?'–':sgn(+r.diff.toFixed(1))}</td></tr>`).join('')}
+    </tbody></table></div><p class="sub" style="margin:0;padding:10px 18px 16px;font-size:12px">Impacto = diferencia de puntos por 40 minutos con el jugador en cancha menos sin él. En un solo partido es orientativo: crece en valor con más partidos.</p></div>`;
+
+  /* momentos clave */
+  const CL = T.clutch, CP = Object.entries(T.clutch_pl).map(([p,v])=>({q:P(p),...v})).filter(r=>r.pts||r.fga||r.fta||r.reb||r.ast||r.stl||r.tov).sort((a,b)=>b.pts-a.pts);
+  const OC = C.teams[1-ti].clutch;
+  const clCard = `<div class="card"><div class="hd"><h2>Momentos clave</h2><span class="sub">Últimos 5 min del 4C y TE, diferencia de 5 o menos</span></div><div class="bd">
+    ${C.clutch_sec===0 ? '<div class="sub">En este partido no hubo momentos clave: nunca estuvo a 5 puntos o menos en el cierre.</div>' : `
+    <div class="season" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:12px">
+      <div><b class="num">${mmss(C.clutch_sec)}</b><span>Tiempo clave</span></div>
+      <div><b class="num ${cls(CL.pts-OC.pts)}">${CL.pts}-${OC.pts}</b><span>Marcador</span></div>
+      <div><b class="num">${CL.fgm}/${CL.fga}</b><span>TC</span></div><div><b class="num">${CL.ftm}/${CL.fta}</b><span>TL · ${CL.tov} PÉR</span></div></div>
+    <div class="scroll"><table><thead><tr><th>Jugador</th><th>PTS</th><th>TC</th><th>3P</th><th>TL</th><th>REB</th><th>AST</th><th>ROB</th><th>PÉR</th></tr></thead><tbody>
+    ${CP.map(r=>`<tr><td><span class="plname"><span class="pos">${esc(r.q.num)}</span>${esc(r.q.n)}</span></td><td class="num"><b>${r.pts}</b></td><td class="num">${r.fgm}/${r.fga}</td><td class="num">${r.tpm}/${r.tpa}</td><td class="num">${r.ftm}/${r.fta}</td><td class="num">${r.reb}</td><td class="num">${r.ast}</td><td class="num">${r.stl}</td><td class="num">${r.tov}</td></tr>`).join('')}
+    </tbody></table></div>`}</div></div>`;
+
+  /* tiempos muertos */
+  const toCard = `<div class="card"><div class="hd"><h2>Tiempos muertos</h2><span class="sub">Parcial en los 2 min siguientes</span></div><div class="bd" style="padding-top:2px">
+    ${C.timeouts.length ? C.timeouts.map(x=>{ const tt = g.teams[x.t-1], d = x.run[0]-x.run[1];
+      return `<div class="ld">${badge(tt.code,'sm')}<div class="who"><div>${esc(tt.name)} · ${perName(x.per,g.ot)} ${esc(x.gt)}</div><small>Marcador ${x.s[0]}-${x.s[1]} · 1ª acción: ${esc(x.first)}</small></div>
+        <span class="v num ${cls(d)}" style="font-size:17px">${x.run[0]}-${x.run[1]}</span></div>`; }).join('') : '<div class="sub">Sin tiempos muertos registrados.</div>'}
+  </div></div>`;
+
+  el.innerHTML = `<div class="coachbar"><div class="pills" style="margin:0">${g.teams.map((tt,i)=>`<button class="pill ${i===ti?'on':''}" data-ct="${i}">${esc(tt.name)}</button>`).join('')}</div>
+      <button class="more" id="lout">🔒 Cerrar sesión</button></div>
+    <div class="grid"><div class="stack">${rotCard}${luCard}${ooCard}</div><div class="stack">${effCard}${clCard}${toCard}</div></div>`;
+  el.querySelectorAll('[data-ct]').forEach(b=> b.onclick = ()=>{ coachState.team = +b.dataset.ct; gameCoach(g, el); });
+  el.querySelector('#lout').onclick = coachLock;
+}
+
 /* ---------- router ---------- */
 function route(){
   const parts = (location.hash.replace(/^#/,'') || '').split('-');
@@ -1077,6 +1244,7 @@ function route(){
   else if (k==='equipos') viewTeams();
   else if (k==='equipo') viewTeam(parts[1]);
   else if (k==='jugador') viewPlayer(parts[1], parts[2], parts[3]);
+  else if (k==='coaches') viewCoaches();
   else viewHome();
   const base = parts.slice(0,2).join('-');
   if (base !== lastBase) window.scrollTo(0,0);
@@ -1084,7 +1252,7 @@ function route(){
 }
 let lastBase = null;
 window.addEventListener('hashchange', route);
-ticker(); route();
+ticker(); coachAuto().finally(route);
 </script>
 </body>
 </html>

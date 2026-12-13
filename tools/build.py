@@ -6,6 +6,9 @@ Uso: python3 -I tools/build.py [rama]   (por defecto: varonil)
 import json, sys, os, re, csv, shutil
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import playerstats
+import coachstats
+import base64, hashlib
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 rama = sys.argv[1] if len(sys.argv) > 1 else 'varonil'
@@ -75,6 +78,7 @@ def apply_roster(code, p, gid):
         return
 
 
+COACH = {}
 CAL = {r['id']: r for r in read_csv('calendario.csv') if r.get('rama', rama) == rama}
 TEAMS = {r['nombre_fiba'].strip().upper(): r for r in read_csv('equipos.csv')}
 
@@ -141,6 +145,7 @@ def game(path, gid):
         for p in t['pl']:
             p['pq'] = [[l[k] for k in playerstats.FIELDS] for l in per_stats[str(ti + 1)][p['pno']]]
     links = [[int(a[0]), a[1], a[2], a[3], a[4]] for a in assists]
+    COACH[gid] = coachstats.compute(d, nper)   # solo para el apartado cifrado de coaches
     pbp = []
     for e in sorted(d['pbp'], key=lambda e: e['actionNumber']):
         per = e['period'] + (4 if e['periodType'] == 'OVERTIME' else 0)
@@ -219,6 +224,22 @@ if os.path.isdir(fdir):
 html = open(tpl, encoding='utf-8').read().replace('/*__DATA__*/null', json.dumps(games, ensure_ascii=False, separators=(',', ':')))
 html = html.replace('/*__LOGOS__*/{}', json.dumps(logos))
 html = html.replace('/*__FOTOS__*/{}', json.dumps(fotos))
+
+# apartado de coaches: se cifra con AES-256-GCM; la clave sale de la contraseña (PBKDF2-SHA256)
+pw_file = os.path.join(ROOT, 'data', 'secretos', 'coaches.txt')
+if os.path.exists(pw_file):
+    pw = open(pw_file, encoding='utf-8').read().strip()
+    salt_file = os.path.join(ROOT, 'data', 'secretos', 'coaches_salt.txt')
+    salt = bytes.fromhex(open(salt_file).read().strip()) if os.path.exists(salt_file) else os.urandom(16)
+    iv, iters = os.urandom(12), 310000
+    key = hashlib.pbkdf2_hmac('sha256', pw.encode(), salt, iters, 32)
+    plain = json.dumps(COACH, ensure_ascii=False, separators=(',', ':')).encode()
+    ct = AESGCM(key).encrypt(iv, plain, None)
+    b64 = lambda x: base64.b64encode(x).decode()
+    html = html.replace('/*__COACH__*/null', json.dumps({'s': b64(salt), 'i': b64(iv), 'c': b64(ct), 'n': iters}))
+    assert pw not in html
+else:
+    print('  aviso: no hay contraseña de coaches (data/secretos/coaches.txt); el apartado queda vacío')
 html = html.replace('/*__ROSTERS__*/{}', json.dumps({c: {'players': roster_public(c), 'staff': STAFF.get(c, [])} for c in set(ROSTERS) | set(STAFF)}, ensure_ascii=False))
 open(out, 'w', encoding='utf-8').write(html)
 print('partidos:', [(g['id'], g['jornada'], g['fecha'], g['teams'][0]['code'], g['teams'][0]['score'], g['teams'][1]['code'], g['teams'][1]['score']) for g in games])
