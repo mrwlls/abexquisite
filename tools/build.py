@@ -210,7 +210,7 @@ if os.path.isdir(fdir):
                     side = int(max(w * 0.35, min(w * 0.75, hw * 2.6)))
                     cx = sum(band) / len(band)
                     x0 = int(max(0, min(w - side, cx - side / 2)))
-                y0 = max(0, min(h - side, top - int(side * 0.12)))
+                y0 = max(0, min(h - side, top - int(side * 0.16)))
             im.crop((x0, y0, x0 + side, y0 + side)).resize((256, 256), Image.LANCZOS).save(
                 os.path.join(ROOT, 'public', 'fotos', code, num + '.jpg'), quality=88)
             fotos.setdefault(code.upper(), {})[num] = f'fotos/{code}/{num}.jpg'
