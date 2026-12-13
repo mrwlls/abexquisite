@@ -20,5 +20,12 @@ El usuario adjunta `data.json` de FIBA y dice rama, jornada y fecha.
 5. Commit en `main` con mensaje en español (p. ej. "Jornada 3: 2 partidos varonil") y push.
 6. Resume al usuario: partidos agregados, cambios en la tabla y cualquier problema.
 
+## Qué se genera solo
+`tools/build.py` arma todo desde los data.json: marcadores, tabla, líderes, equipos, página de
+partido (resumen, box score, play-by-play, mapa de tiro) y página de cada jugador en cada partido
+(estadísticas por cuarto, valoración por cuarto, jugadas, asistencias, mapa de tiro, temporada).
+Las estadísticas por cuarto salen de `tools/playerstats.py`; el build avisa ("aviso ...") si no
+cuadran con el box score de FIBA. Si aparece un aviso, revísalo antes de publicar.
+
 ## Correcciones de diseño
 Se editan en `tools/template.html` (la página) o `tools/build.py` (los datos). Después: build, revisar, commit, push.

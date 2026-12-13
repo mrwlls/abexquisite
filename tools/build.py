@@ -4,6 +4,8 @@ Uso: python3 -I tools/build.py [rama]   (por defecto: varonil)
 - data/calendario.csv        : id,rama,jornada,fecha (AAAA-MM-DD)
 - data/equipos.csv           : nombre_fiba,nombre,codigo,rama  (unifica nombres y abreviaturas)"""
 import json, sys, os, re, csv, shutil
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import playerstats
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 rama = sys.argv[1] if len(sys.argv) > 1 else 'varonil'
@@ -69,11 +71,19 @@ def game(path, gid):
             'tot': {k: tm.get(v, 0) for k, v in TM_KEYS.items()},
             # x, y (0-100), anotado, '2'/'3', pno, periodo (5+ = TE), tipo de tiro
             'shots': [[round(s['x'], 1), round(s['y'], 1), s['r'], s['actionType'][0], s['pno'],
-                       s['per'] + (4 if s.get('perType') == 'OVERTIME' else 0), s.get('subType', '')] for s in tm['shot']],
+                       s['per'] + (4 if s.get('perType') == 'OVERTIME' else 0), s.get('subType', ''), s['actionNumber']] for s in tm['shot']],
         })
     nper = max(len(t['q']) for t in teams)
     for t in teams:
         t['q'] += [0] * (nper - len(t['q']))
+    # estadísticas por cuarto de cada jugador (calculadas del play-by-play) y asistencias pasador->tirador
+    per_stats, assists = playerstats.compute(d, nper)
+    for msg in playerstats.check(d, per_stats):
+        print('  aviso', gid, msg)
+    for ti, t in enumerate(teams):
+        for p in t['pl']:
+            p['pq'] = [[l[k] for k in playerstats.FIELDS] for l in per_stats[str(ti + 1)][p['pno']]]
+    links = [[int(a[0]), a[1], a[2], a[3], a[4]] for a in assists]
     pbp = []
     for e in sorted(d['pbp'], key=lambda e: e['actionNumber']):
         per = e['period'] + (4 if e['periodType'] == 'OVERTIME' else 0)
@@ -86,7 +96,7 @@ def game(path, gid):
     off = d.get('officials', {})
     refs = [re.sub(r'\s+', ' ', off[k]['name']).strip().title() for k in sorted(off) if k.startswith('referee')]
     cal = CAL.get(gid, {})
-    return {'id': gid, 'jornada': cal.get('jornada', ''), 'fecha': cal.get('fecha', ''), 'teams': teams, 'pbp': pbp, 'att': d.get('attendance'), 'refs': refs,
+    return {'id': gid, 'jornada': cal.get('jornada', ''), 'fecha': cal.get('fecha', ''), 'teams': teams, 'pbp': pbp, 'ast': links, 'att': d.get('attendance'), 'refs': refs,
             'ot': nper > 4}
 
 
