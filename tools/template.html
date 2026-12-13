@@ -158,6 +158,16 @@ tr.me td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
 .pbp th:nth-child(3){text-align:left}
 
 .court{width:100%;height:auto;display:block}
+.courtwrap{position:relative}
+.shot{cursor:pointer}
+.shot:hover{filter:brightness(1.4)}
+.tip{display:none;position:absolute;z-index:5;background:rgba(28,28,32,.96);border:1px solid #33333a;border-radius:10px;padding:8px 11px;font-size:12.5px;line-height:1.5;color:#d4d4d8;pointer-events:none;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.tip b{color:var(--ink)}
+.zones{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:14px}
+.zones div{background:var(--card2);border-radius:12px;padding:9px 12px;display:grid;grid-template-columns:1fr auto;gap:0 8px;align-items:baseline}
+.zones span{font-size:12px;color:var(--ink2);font-weight:600;grid-column:1/-1}
+.zones b{font-size:18px;font-weight:900}
+.zones small{color:var(--ink2);font-weight:700}
 .legend{display:flex;gap:16px;font-size:12.5px;color:var(--ink2);margin-top:12px;flex-wrap:wrap}
 .legend b{color:var(--ink)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
@@ -552,59 +562,107 @@ function gamePbp(g, el){
   render();
 }
 
-const shotState = {team:'all', pl:'all'};
+const shotState = {team:'all', pl:'all', per:'all', heat:true};
+
+/* zona y distancia de un tiro, con coordenadas ya llevadas a la canasta izquierda (metros) */
+function shotZone(xm, ym, three){
+  const dx = xm - 1.575, dy = ym - 7.5, dist = Math.hypot(dx, dy);
+  const ang = Math.abs(Math.atan2(dy, dx)) * 180 / Math.PI;
+  let zone;
+  if (three) zone = (xm < 3 && Math.abs(dy) > 5.5) ? 'Triple de esquina' : ang < 35 ? 'Triple frontal' : 'Triple lateral';
+  else if (dist <= 1.25) zone = 'Zona restringida';
+  else if (xm <= 5.8 && Math.abs(dy) <= 2.45) zone = 'Pintura';
+  else zone = 'Media distancia';
+  return {zone, dist};
+}
+
 function gameShots(g, el){
+  const nper = g.teams[0].q.length;
   const render = () => {
-    const teams = shotState.team==='all' ? [0,1] : [+shotState.team];
-    const plOpts = shotState.team==='all' ? [] : g.teams[+shotState.team].pl.filter(p=>p.fga>0);
-    let shots = [];
-    teams.forEach(i => g.teams[i].shots.forEach(s => {
+    const single = shotState.team !== 'all';
+    const teams = single ? [+shotState.team] : [0,1];
+    const plOpts = single ? g.teams[+shotState.team].pl.filter(p=>p.fga>0) : [];
+    const shots = [];
+    teams.forEach(i => { const t = g.teams[i]; t.shots.forEach(s => {
       if (shotState.pl!=='all' && s[4]!==+shotState.pl) return;
-      // cada equipo se dibuja siempre en su propia canasta: equipo 1 a la izquierda, equipo 2 a la derecha
+      if (shotState.per!=='all' && s[5]!==+shotState.per+1) return;
       let x = s[0], y = s[1];
-      if ((i===0 && x>50) || (i===1 && x<50)) { x = 100-x; y = 100-y; }
-      shots.push({x:x*2.8, y:y*1.5, made:s[2]===1, three:s[3]==='3', c:col(g.teams[i].code)});
-    }));
+      if (x > 50) { x = 100-x; y = 100-y; }          // todo a la canasta izquierda
+      const three = s[3]==='3', z = shotZone(x*0.28, y*0.15, three);
+      const p = t.pl.find(q=>q.pno===s[4]);
+      // en vista "Ambos" el equipo 2 se dibuja en la canasta derecha
+      const right = !single && i===1;
+      shots.push({x: right ? 280-x*2.8 : x*2.8, y: right ? 150-y*1.5 : y*1.5, made:s[2]===1, three,
+        c:col(t.code), team:t.name, per:perName(s[5]-1, g.ot), who:p?p.n:'', sub:s[6], ...z});
+    }); });
     const made = shots.filter(s=>s.made).length;
-    const m3 = shots.filter(s=>s.three), m2 = shots.filter(s=>!s.three);
+    const zones = ['Zona restringida','Pintura','Media distancia','Triple de esquina','Triple lateral','Triple frontal'].map(zn=>{
+      const zs = shots.filter(s=>s.zone===zn); return {zn, m:zs.filter(s=>s.made).length, a:zs.length};
+    }).filter(z=>z.a);
     el.innerHTML = `<div class="card"><div class="hd" style="flex-wrap:wrap;gap:10px">
-      <div class="pills" style="margin:0"><button class="pill ${shotState.team==='all'?'on':''}" data-t="all">Ambos</button>
+      <div class="pills" style="margin:0"><button class="pill ${!single?'on':''}" data-t="all">Ambos</button>
       ${g.teams.map((t,i)=>`<button class="pill ${shotState.team===String(i)?'on':''}" data-t="${i}">${esc(t.name)}</button>`).join('')}</div>
       ${plOpts.length?`<select id="spl"><option value="all">Todos los jugadores</option>${plOpts.map(p=>`<option value="${p.pno}" ${String(p.pno)===shotState.pl?'selected':''}>${esc(p.num)} · ${esc(p.n)} (${p.fgm}/${p.fga})</option>`).join('')}</select>`:''}
     </div><div class="bd">
-      ${court(shots)}
-      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-top:6px">${g.teams.map(t=>`<span class="tcell">${badge(t.code,'sm')}Tiros de ${esc(t.name)}</span>`).join('')}</div>
-      <div class="legend"><span><i style="background:#bbb"></i>Anotado</span><span><i style="border:2px solid #bbb;background:none;width:9px;height:9px"></i>Fallado</span>
-      <span>Tiros de campo: <b>${made}/${shots.length}</b> (${pct(made,shots.length)}%)</span>
-      <span>2P: <b>${m2.filter(s=>s.made).length}/${m2.length}</b></span><span>3P: <b>${m3.filter(s=>s.made).length}/${m3.length}</b></span></div>
+      <div class="pills"><button class="pill ${shotState.per==='all'?'on':''}" data-q="all">Todo el partido</button>
+        ${Array.from({length:nper},(_,i)=>`<button class="pill ${shotState.per===String(i)?'on':''}" data-q="${i}">${perName(i,g.ot)}</button>`).join('')}
+        <label class="chk" style="margin-left:auto"><input type="checkbox" id="sheat" ${shotState.heat?'checked':''}> Mapa de calor</label></div>
+      <div class="courtwrap" style="${single?'max-width:560px;margin:0 auto':''}">${court(shots, single, shotState.heat)}<div class="tip" id="tip"></div></div>
+      ${!single?`<div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;margin-top:8px">${g.teams.map(t=>`<span class="tcell">${badge(t.code,'sm')}${esc(t.name)}</span>`).join('')}</div>`:''}
+      <div class="legend"><span><i style="background:#ddd"></i>Anotado</span><span><b style="color:#9a9aa2;font-weight:900">✕</b> Fallado</span>
+      <span>Tiros de campo: <b>${made}/${shots.length}</b> (${pct(made,shots.length)}%)</span></div>
+      ${zones.length?`<div class="zones">${zones.map(z=>`<div><span>${z.zn}</span><b class="num">${z.m}/${z.a}</b><small>${pct(z.m,z.a)}%</small></div>`).join('')}</div>`:''}
     </div></div>`;
     el.querySelectorAll('[data-t]').forEach(b=> b.onclick = ()=>{ shotState.team=b.dataset.t; shotState.pl='all'; render(); });
+    el.querySelectorAll('[data-q]').forEach(b=> b.onclick = ()=>{ shotState.per=b.dataset.q; render(); });
+    el.querySelector('#sheat').onchange = e=>{ shotState.heat=e.target.checked; render(); };
     const sel = el.querySelector('#spl'); if (sel) sel.onchange = e=>{ shotState.pl=e.target.value; render(); };
+    // recuadro con el detalle del tiro (mouse o toque)
+    const tip = el.querySelector('#tip'), wrap = el.querySelector('.courtwrap');
+    const show = (node, ev) => {
+      const s = shots[+node.dataset.i];
+      tip.innerHTML = `<div>${esc(s.team)} · ${esc(s.per)}</div><div><b>${esc(s.who)}</b> · ${esc(SHOTNAME(s))}</div><div>${s.made?'<b style="color:var(--accent)">Anotado</b>':'Fallado'} · ${esc(s.zone)} · ${s.dist.toFixed(1)} m</div>`;
+      const r = wrap.getBoundingClientRect(), nr = node.getBoundingClientRect();
+      tip.style.display = 'block';
+      let left = nr.left - r.left + nr.width/2 + 10, top = nr.top - r.top + nr.height/2 + 10;
+      if (left + tip.offsetWidth > r.width) left = nr.left - r.left - tip.offsetWidth - 6;
+      if (top + tip.offsetHeight > r.height) top = nr.top - r.top - tip.offsetHeight - 6;
+      tip.style.left = Math.max(0,left)+'px'; tip.style.top = Math.max(0,top)+'px';
+    };
+    wrap.querySelectorAll('[data-i]').forEach(n => { n.onmouseenter = e => show(n, e); n.onclick = e => { e.stopPropagation(); show(n, e); }; n.onmouseleave = () => tip.style.display='none'; });
+    wrap.onclick = () => tip.style.display='none';
   };
-  shotState.team='all'; shotState.pl='all';
   render();
 }
+const SHOTNAME = s => {
+  const kind = SHOT[s.sub] || 'tiro';
+  return s.three ? `${kind[0].toUpperCase()+kind.slice(1)} de 3` : kind[0].toUpperCase()+kind.slice(1);
+};
 
-function court(shots){
+function court(shots, half, heat){
   const L = '#3a3a42';
-  const half = (flip) => {
-    const bx = flip ? 280-15.75 : 15.75, dir = flip ? -1 : 1, base = flip ? 280 : 0;
-    const cx = 15.75 + Math.sqrt(67.5*67.5 - 66*66);
-    const ax = flip ? 280-cx : cx;
+  const halfCourt = (flip) => {
+    const bx = flip ? 280-15.75 : 15.75, base = flip ? 280 : 0;
+    const cx = 15.75 + Math.sqrt(67.5*67.5 - 66*66), ax = flip ? 280-cx : cx;
     return `<rect x="${flip?280-58:0}" y="50.5" width="58" height="49" fill="#1b1b20" stroke="${L}"/>
       <circle cx="${flip?222:58}" cy="75" r="18" fill="none" stroke="${L}"/>
       <path d="M${base},9 H${ax} A67.5,67.5 0 0 ${flip?0:1} ${ax},141 H${base}" fill="none" stroke="${L}"/>
       <path d="M${bx},62.5 A12.5,12.5 0 0 ${flip?0:1} ${bx},87.5" fill="none" stroke="${L}"/>
       <line x1="${flip?280-12:12}" x2="${flip?280-12:12}" y1="66" y2="84" stroke="#6b6b73" stroke-width="1.5"/>
-      <circle cx="${bx}" cy="75" r="2.3" fill="none" stroke="${'#e0702a'}" stroke-width="1.2"/>`;
+      <circle cx="${bx}" cy="75" r="2.3" fill="none" stroke="#e0702a" stroke-width="1.2"/>`;
   };
-  return `<svg class="court" viewBox="-2 -2 284 154">
-    <rect x="0" y="0" width="280" height="150" rx="3" fill="#141417" stroke="${L}" stroke-width="1.2"/>
+  const mark = (s,i) => s.made
+    ? `<circle data-i="${i}" cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="2.9" fill="${s.c}" stroke="#000" stroke-width=".7" class="shot"/>`
+    : `<g data-i="${i}" class="shot"><circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="3" fill="transparent"/><path d="M${(s.x-1.9).toFixed(1)},${(s.y-1.9).toFixed(1)} l3.8,3.8 M${(s.x+1.9).toFixed(1)},${(s.y-1.9).toFixed(1)} l-3.8,3.8" stroke="#9a9aa2" stroke-width="1" stroke-linecap="round"/></g>`;
+  const heatLayer = heat && shots.length ? `<g filter="url(#blur)" opacity=".9">${shots.map(s=>`<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="7" fill="#ff7a1a" fill-opacity="${Math.min(.35, 6/shots.length + .06).toFixed(2)}"/>`).join('')}</g>` : '';
+  const inner = `<rect x="0" y="0" width="280" height="150" rx="3" fill="#141417" stroke="${L}" stroke-width="1.2"/>
     <line x1="140" x2="140" y1="0" y2="150" stroke="${L}"/><circle cx="140" cy="75" r="18" fill="none" stroke="${L}"/>
-    ${half(false)}${half(true)}
-    ${shots.map(s=> s.made ? `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="2.6" fill="${s.c}" stroke="#000" stroke-width=".6"/>`
-      : `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="2.2" fill="#141417" stroke="${s.c}" stroke-width="1.1" opacity=".95"/>`).join('')}
-  </svg>`;
+    ${halfCourt(false)}${half?'':halfCourt(true)}${heatLayer}${shots.map(mark).join('')}`;
+  const defs = `<defs><filter id="blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4.5"/></filter></defs>`;
+  // media cancha vertical, con la canasta arriba
+  return half
+    ? `<svg class="court" viewBox="-2 -2 154 144">${defs}<g transform="translate(150,0) rotate(90)">${inner}</g></svg>`
+    : `<svg class="court" viewBox="-2 -2 284 154">${defs}${inner}</svg>`;
 }
 
 /* ---------- router ---------- */

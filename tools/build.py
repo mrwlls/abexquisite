@@ -67,7 +67,9 @@ def game(path, gid):
             'name': alias.get('nombre') or tm['name'], 'code': alias.get('codigo') or tm['code'], 'coach': tm.get('coach', '').title(),
             'score': tm['score'], 'q': q, 'pl': players,
             'tot': {k: tm.get(v, 0) for k, v in TM_KEYS.items()},
-            'shots': [[round(s['x'], 1), round(s['y'], 1), s['r'], s['actionType'][0], s['pno']] for s in tm['shot']],
+            # x, y (0-100), anotado, '2'/'3', pno, periodo (5+ = TE), tipo de tiro
+            'shots': [[round(s['x'], 1), round(s['y'], 1), s['r'], s['actionType'][0], s['pno'],
+                       s['per'] + (4 if s.get('perType') == 'OVERTIME' else 0), s.get('subType', '')] for s in tm['shot']],
         })
     nper = max(len(t['q']) for t in teams)
     for t in teams:
