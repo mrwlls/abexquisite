@@ -192,6 +192,25 @@ if os.path.isdir(fdir):
             w, h = im.size
             side = int(min(w * 0.62, h * 0.62))
             x0, y0 = (w - side) // 2, int(h * 0.06)
+            # ubica la cabeza: primera fila con pelo oscuro sobre la pared clara
+            g = im.convert('L')
+            px = g.load()
+            top = None
+            for y in range(int(h * 0.6)):
+                dark = [x for x in range(int(w * 0.15), int(w * 0.85)) if px[x, y] < 90]
+                if len(dark) > w * 0.04:
+                    top = y
+                    break
+            if top is not None:
+                band = [x for y in range(top, min(h, top + int(h * 0.08)), 2)
+                        for x in range(0, w, 2) if px[x, y] < 90]
+                if band:
+                    band.sort()
+                    hw = band[int(len(band) * 0.95)] - band[int(len(band) * 0.05)]   # ancho del pelo
+                    side = int(max(w * 0.35, min(w * 0.75, hw * 2.6)))
+                    cx = sum(band) / len(band)
+                    x0 = int(max(0, min(w - side, cx - side / 2)))
+                y0 = max(0, min(h - side, top - int(side * 0.12)))
             im.crop((x0, y0, x0 + side, y0 + side)).resize((256, 256), Image.LANCZOS).save(
                 os.path.join(ROOT, 'public', 'fotos', code, num + '.jpg'), quality=88)
             fotos.setdefault(code.upper(), {})[num] = f'fotos/{code}/{num}.jpg'
