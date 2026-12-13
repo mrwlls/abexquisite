@@ -7,7 +7,8 @@ Este repo genera un sitio estático privado. Solo `public/` se publica en Cloudf
 Nunca pongas datos fuera de `public/` en lugares publicados ni quites la protección.
 
 ## Agregar partidos (lo que el usuario pide más seguido)
-El usuario adjunta `data.json` de FIBA y dice rama, jornada y fecha.
+El usuario adjunta `data.json` de FIBA y dice la rama. Pide fecha y sede (vienen en la pantalla de FIBA del
+partido); la hora y la jornada son opcionales: no las pidas.
 1. Copia cada archivo a una carpeta temporal y verifícalo:
    `python3 -I tools/verify.py <rama> <archivos...>`
    - Si hay ERROR, no lo agregues: explícale al usuario qué falla.

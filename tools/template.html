@@ -524,7 +524,7 @@ function viewGame(id, tab){
   tab = tab || 'resumen';
   const tabs = [['resumen','Resumen'],['box','Box score'],['pbp','Play-by-play'],['tiros','Mapa de tiro']];
   app.innerHTML = `<div class="ghead">
-    <div class="meta"><span class="fin">${finalLabel(g)}</span><span>${esc(g.jornada?'Jornada '+g.jornada:'Partido '+g.id)}</span></div>
+    <div class="meta"><span class="fin">${finalLabel(g)}</span>${g.jornada?`<span>Jornada ${esc(g.jornada)}</span>`:(g.fecha?'':`<span>Partido ${esc(g.id)}</span>`)}</div>
     ${(g.fecha||g.sede)?`<div class="meta2">${g.fecha?`<span>${esc(fechaHora(g))}</span>`:''}${g.sede?`<span>${pinIco} ${esc(g.sede)}</span>`:''}</div>`:''}
     ${matchup(g,'lg')}
     <table class="qt"><thead><tr><th></th>${A.q.map((_,i)=>`<th>${perName(i,g.ot)}</th>`).join('')}<th>T</th></tr></thead><tbody>
