@@ -255,6 +255,19 @@ a.rrow:hover .who div{color:var(--accent)}
 .staff{display:grid;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px;font-weight:600}
 .staff span{color:var(--ink2);font-weight:600;margin-right:8px}
 
+/* rachas */
+.run{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.run:first-child{border-top:0}
+.run .fire{font-size:18px}
+.run .who{flex:1;min-width:0}
+.run .who div{font-weight:700}
+.run .who b{font-size:18px;font-weight:900;margin-right:4px}
+.run .who small{color:var(--ink2)}
+.runbest{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.runbest div{background:var(--card2);border-radius:12px;padding:8px 10px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2);font-weight:700}
+.runbest b{margin-left:auto;color:var(--ink);font-size:16px;font-weight:900}
+.runchip{display:inline-block;margin-left:6px;background:rgba(255,122,26,.16);color:#ffb37a;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:800;white-space:nowrap}
+
 /* móvil: barra de navegación abajo, como app */
 @media (max-width:720px){
   header{position:static;backdrop-filter:none;-webkit-backdrop-filter:none;background:#000}
@@ -492,6 +505,47 @@ function viewGame(id, tab){
   ({resumen:gameSummary, box:gameBox, pbp:gamePbp, tiros:gameShots})[tab](g, body);
 }
 
+/* ---------- rachas ---------- */
+/* Una racha: tramo de máximo 6 minutos de juego que empieza y termina con canasta del mismo equipo,
+   en el que ese equipo anota 8+ puntos, al menos 6 más que el rival, y el rival como mucho la mitad. */
+const _runsCache = {};
+function runs(g){
+  if (_runsCache[g.id]) return _runsCache[g.id];
+  const ev = []; let p1 = 0, p2 = 0;
+  g.pbp.forEach((e,idx)=>{ if (!e[11]) return;
+    const d1 = e[8]-p1, d2 = e[9]-p2; if (d1<=0 && d2<=0) return;
+    ev.push({idx, tno: d1>0?1:2, pts: d1>0?d1:d2, per:e[0], gt:e[1], el:e[10], b1:p1, b2:p2, s1:e[8], s2:e[9]});
+    p1 = e[8]; p2 = e[9]; });
+  const cand = [];
+  for (let i=0;i<ev.length;i++) for (let j=i;j<ev.length;j++){
+    const T = ev[i].tno; if (ev[j].tno!==T) continue;
+    let a=0, b=0; for (let k=i;k<=j;k++) (ev[k].tno===T ? a+=ev[k].pts : b+=ev[k].pts);
+    if (ev[j].el - ev[i].el > 360) break;      // una racha dura como máximo 6 minutos de juego
+    if (a-b>=6 && a>=8 && b<=a/2) cand.push({i,j,T,a,b,d:a-b});
+  }
+  cand.sort((x,y)=> y.d-x.d || (x.j-x.i)-(y.j-y.i));
+  const used = new Array(ev.length).fill(false), out = [];
+  cand.forEach(c=>{ for (let k=c.i;k<=c.j;k++) if (used[k]) return;
+    for (let k=c.i;k<=c.j;k++) used[k]=true;
+    const s = ev[c.i], e = ev[c.j];
+    out.push({team:c.T-1, a:c.a, b:c.b, from:s, to:e, endIdx:e.idx}); });
+  out.sort((x,y)=> x.from.el-y.from.el);
+  return _runsCache[g.id] = out;
+}
+const runLabel = r => `${r.a}-${r.b}`;
+const runSpan = (r,g) => `${perName(r.from.per-1,g.ot)} ${r.from.gt} → ${perName(r.to.per-1,g.ot)} ${r.to.gt}`;
+function runsCard(g){
+  const R = runs(g);
+  const rows = R.map(r=>{ const t = g.teams[r.team];
+    return `<div class="run" style="--tc:${col(t.code)}"><span class="fire">🔥</span>${badge(t.code,'sm')}
+      <div class="who"><div><b class="num">${runLabel(r)}</b> ${esc(t.name)}</div><small>${esc(runSpan(r,g))} · de ${r.from.b1}-${r.from.b2} a ${r.to.s1}-${r.to.s2}</small></div></div>`; }).join('');
+  const best = i => R.filter(r=>r.team===i).reduce((m,r)=> !m || r.a-r.b>m.a-m.b ? r : m, null);
+  return `<div class="card"><div class="hd"><h2>Rachas</h2><span class="sub">${R.length}</span></div><div class="bd" style="padding-top:2px">
+    ${rows || '<div class="sub" style="padding:8px 0">Ningún equipo tuvo una racha en este partido.</div>'}
+    ${R.length?`<div class="runbest">${g.teams.map((t,i)=>{const b=best(i); return `<div>${badge(t.code,'sm')}<span>Mejor racha</span><b class="num">${b?runLabel(b):'–'}</b></div>`;}).join('')}</div>`:''}
+  </div></div>`;
+}
+
 function gameSummary(g, el){
   const [A,B] = g.teams, a=A.tot, b=B.tot;
   const leaders = ['pts','reb','ast'].map(k=>{
@@ -523,6 +577,7 @@ function gameSummary(g, el){
       <div class="card"><div class="hd"><h2>Estadísticas de equipo</h2><span class="tcell">${badge(A.code,'sm')}<span class="sub">vs</span>${badge(B.code,'sm')}</span></div><div class="bd cmp">${cmp}</div></div>
     </div>
     <div class="stack">
+      ${runsCard(g)}
       <div class="card"><div class="hd"><h2>Líderes del partido</h2></div><div class="bd" style="padding-top:4px;padding-bottom:4px">${leaders}</div></div>
       <div class="card"><div class="hd"><h2>Información</h2></div><div class="bd info">
         <span>Árbitros</span><span>${g.refs.map(esc).join(', ')||'–'}</span>
@@ -558,6 +613,10 @@ function flowChart(g){
     <text x="${W-pad+3}" y="${Y(max)+4}" font-size="10" fill="#5c5c64">+${Math.round(max)}</text>
     <text x="${W-pad+3}" y="${Y(-max)+4}" font-size="10" fill="#5c5c64">+${Math.round(max)}</text>
     ${labels.map(([t,l])=>`<text x="${X(t)}" y="${H+12}" font-size="11" text-anchor="middle" fill="#8e8e96" font-weight="700">${l}</text>`).join('')}
+    ${runs(g).map(r=>{ const x1 = X(Math.max(0,r.from.el-15)), x2 = X(r.to.el), up = r.team===0;
+      return `<rect x="${x1}" width="${Math.max(3,x2-x1)}" y="${up?6:mid}" height="${mid-6}" fill="${col(g.teams[r.team].code)}" opacity=".14" rx="3"><title>Racha ${runLabel(r)}</title></rect>
+      <text x="${(x1+x2)/2}" y="${up?18:H-10}" text-anchor="middle" font-size="11">🔥</text>
+      <text x="${(x1+x2)/2}" y="${up?31:H-23}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#d4d4d8">${runLabel(r)}</text>`; }).join('')}
   </svg>`;
 }
 
@@ -614,6 +673,7 @@ function describe(e, g){
 
 const pbpState = {per:0, scoring:false, subs:false};
 function gamePbp(g, el){
+  const runEnds = Object.fromEntries(runs(g).map(r=>[r.endIdx, r]));
   const nper = g.teams[0].q.length;
   const render = () => {
     const ev = g.pbp.filter(e=> e[0]===pbpState.per+1 && !['game','period'].includes(e[5]) && e[5]!=='foulon'
@@ -628,7 +688,8 @@ function gamePbp(g, el){
     ${ev.length? ev.map(e=>{
       const t = e[2] ? g.teams[e[2]-1] : null;
       const hl = e[11] ? (e[2]===1 ? `<span class="hl">${e[8]}</span> - ${e[9]}` : `${e[8]} - <span class="hl">${e[9]}</span>`) : `${e[8]} - ${e[9]}`;
-      return `<tr class="${e[11]?'sc':''}"><td class="c num">${esc(e[1])}</td><td class="lg">${t?badge(t.code,'sm'):''}</td><td class="d">${esc(describe(e,g))}</td><td class="s num">${hl}</td></tr>`;
+      const rr = runEnds[g.pbp.indexOf(e)];
+      return `<tr class="${e[11]?'sc':''}"><td class="c num">${esc(e[1])}</td><td class="lg">${t?badge(t.code,'sm'):''}</td><td class="d">${esc(describe(e,g))}${rr?` <span class="runchip">🔥 Racha ${runLabel(rr)}</span>`:''}</td><td class="s num">${hl}</td></tr>`;
     }).join('') : `<tr><td colspan="4" class="empty">Sin jugadas con estos filtros.</td></tr>`}
     <tr class="ev"><td colspan="4">Fin del ${perName(pbpState.per,g.ot)} · ${esc(g.teams[0].code)} ${endEv[8]} - ${endEv[9]} ${esc(g.teams[1].code)}</td></tr>
     </tbody></table></div>`;

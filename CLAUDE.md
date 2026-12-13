@@ -34,6 +34,7 @@ fecha de nacimiento.
 `tools/build.py` arma todo desde los data.json: marcadores, tabla, líderes, equipos, página de
 partido (resumen, box score, play-by-play, mapa de tiro) y página de cada jugador en cada partido
 (estadísticas por cuarto, valoración por cuarto, jugadas, asistencias, mapa de tiro, temporada).
+Rachas 🔥 (función `runs` en la plantilla): tramo de máx. 6 min de juego, 8+ pts, +6 de diferencia y rival ≤ la mitad.
 Las estadísticas por cuarto salen de `tools/playerstats.py`; el build avisa ("aviso ...") si no
 cuadran con el box score de FIBA. Si aparece un aviso, revísalo antes de publicar.
 
